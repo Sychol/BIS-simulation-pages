@@ -5285,6 +5285,326 @@ tr:hover td {
   }
 }
 
+/* Timetable editor. The same graph moves into the single mobile scroll area. */
+.gt-editor {
+  display: none;
+  color: #18364b;
+  background: #fff;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+#gjRoot.gp-open.gp-timing .gt-editor { display: block }
+@media (min-width: 821px) {
+  #gjRoot.gc-open.gp-open.gp-timing { grid-template-rows: auto minmax(0, 1fr) auto }
+  #gjRoot.gp-timing > .gt-editor {
+    grid-area: 3 / 1;
+    border-top: 1px solid #d4e0e7;
+    padding: 12px 24px 10px;
+  }
+  #gjRoot.gp-timing > .gp-panel { grid-area: 2 / 2 / 4 / 3 }
+  #gjRoot.gp-timing > .gj-map { grid-area: 2 / 1 }
+}
+.gt-header, .gt-legend, .gt-footer, .gt-colors, .gt-tools, .gt-diff {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.gt-header { padding-bottom: 20px }
+.gt-header strong { font-size: 15px; white-space: nowrap }
+.gt-header strong span { color: #00745e; margin-left: 4px }
+.gt-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #516b7e }
+.gt-legend { color: #52697a; font-size: 12px; margin-left: auto; white-space: nowrap }
+.gt-legend b, .gt-legend em { font-style: normal; font-weight: 650; display: flex; align-items: center; gap: 4px }
+.gt-legend b:before, .gt-legend em:before {
+  content: '';
+  width: 14px;
+  height: 3px;
+  background: #008575;
+  border-radius: 2px;
+}
+.gt-limit-label { display: flex; align-items: center; gap: 4px; color: #ad4233 }
+.gt-limit-label:before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #dc503d }
+.gt-legend em:before { width: 8px; height: 11px; background: #f59a52 }
+.gt-plot {
+  margin: 0 24px 0 43px;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+}
+.gt-load {
+  position: relative;
+  height: clamp(68px, 11vh, 138px);
+  background: linear-gradient(#dfebef 1px, transparent 1px) 0 0 / 100% 50%,
+              linear-gradient(90deg,#e4edf1 1px, transparent 1px) 0 0 / 25% 100%;
+  border-bottom: 1px solid #ccdae1;
+  box-shadow: inset -1px 0 #e4edf1;
+}
+.gt-upper, .gt-lower, .gt-axis-label, .gt-scale span {
+  position: absolute;
+  color: #557081;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.gt-upper, .gt-lower, .gt-axis-label { right: calc(100% + 10px) }
+.gt-upper { top: 0; transform: translateY(-50%) }
+.gt-lower { bottom: 0; transform: translateY(50%) }
+.gt-limit { position: absolute; width: 100%; border-top: 1px dashed #edb4a8 }
+.gt-load svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+.gt-load polyline { fill: none; stroke: #008575; stroke-width: 2; stroke-linejoin: round }
+.gt-load small { position: absolute; inset: 0; display: grid; place-items: center; color: #63788a }
+.gt-observation { position: absolute; top: 0; height: 100%; cursor: help }
+.gt-observation[data-for] { cursor: grab }
+.gt-failure { font-style: normal }
+.gt-point, .gt-failure {
+  position: absolute;
+  transform: translateX(-50%);
+  bottom: 0;
+  background: #f59a52bf;
+  width: 16px;
+  border-radius: 4px 4px 0 0;
+}
+.gt-failure b {
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #974416;
+  background: #fff;
+  padding-inline: 1px;
+  font-size: 11px;
+  line-height: 1.1;
+  font-weight: 650;
+}
+.gt-point {
+  transform: translate(-50%,50%);
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #197c7954;
+  background: #008575;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  z-index: 1;
+}
+.gt-hot { background: #dc503d; box-shadow: 0 0 0 1px #d5685344 }
+.gt-scale, .gt-track { position: relative; height: 21px }
+.gt-scale span { transform: translateX(-50%); top: 4px }
+.gt-track { height: 40px }
+.gt-track:before {
+  content: '';
+  position: absolute;
+  height: 4px;
+  border-radius: 2px;
+  background: #dfeaf0;
+  top: calc(50% - 2px);
+  width: 100%;
+}
+.gt-axis-label { top: 50%; transform: translateY(-50%); font-weight: 650 }
+#gjRoot .gt-pin, .gt-cross {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  width: 38px;
+  height: 40px;
+  background: transparent;
+  padding: 0;
+  border: none;
+  display: grid;
+  place-content: center;
+  border-radius: 7px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.gt-pin i, .gt-cross {
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  width: 24px;
+  height: 26px;
+  background: #46637a;
+  box-shadow: 0 0 0 2px white;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  font-size: 14px;
+  color: white;
+}
+.gt-pin i span { display: none }
+#gjRoot .gt-pin.gt-wide { width: 64px }
+#gjRoot .gt-pin.gt-time-only { width: 35px }
+#gjRoot .gt-pin.gt-time-only i {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 33px;
+  border-radius: 5px;
+  font-size: 0;
+  box-shadow: 0 0 0 1px white;
+}
+.gt-time-only i svg { display: none }
+.gt-time-only i span { display: inline; font-size: 10px }
+.gt-pin.gt-wide i {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  width: 57px;
+  height: 28px;
+}
+.gt-pin.gt-wide i span { display: inline; font-size: 11px; font-variant-numeric: tabular-nums }
+.gt-pin.gt-time-only.gt-add i::before, .gt-pin.gt-time-only.gt-move i::before {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  content: '+';
+  background: #007860;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px white;
+  font-size: 11px;
+  line-height: 12px;
+  width: 12px;
+}
+.gt-pin.gt-time-only.gt-move i::before { content: '↔'; background: #2862b5 }
+.gt-pin.gt-add i { background: #007860; font-size: 19px }
+.gt-pin.gt-move i { background: #2862b5; font-size: 16px }
+.gt-cross { color: #a6392c; background: #ffe9e7; cursor: default; pointer-events: none }
+#gjRoot .gt-pin:is(:hover, :focus-visible, [aria-pressed=true]) { z-index: 2 }
+.gt-pin:is(:hover, :focus-visible, [aria-pressed=true]) i { outline: 2px solid #183e56; outline-offset: 2px }
+#gjRoot .gt-pin.gt-dense { width: 20px }
+.gt-pin.gt-dense i { width: 14px; border-radius: 4px; font-size: 11px }
+.gt-pin.gt-dense i svg { width: 12px }
+.gt-pin.gt-crowded i svg { display: none }
+.gt-dense .gt-failure { width: 7px }
+.gt-dense .gt-failure b { display: none }
+.gt-dense .gt-point { width: 8px; height: 8px; border-width: 1px }
+#gjRoot .gt-pin.gt-crowded { width: 9px }
+.gt-pin.gt-crowded i { width: 5px; font-size: 0; box-shadow: 0 0 0 1px #fff }
+.gt-crowded .gt-failure { width: 4px }
+.gt-guide {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  top: -6px;
+  bottom: 0;
+  border-left: 1px dashed #164c60;
+}
+.gt-guide b {
+  position: absolute;
+  border-radius: 4px;
+  padding: 3px 6px;
+  left: 4px;
+  top: -5px;
+  font-size: 12px;
+  color: white;
+  background: #194159;
+}
+.gt-right b { left: auto; right: 4px }
+.gt-drag, #gjRoot .gt-drag .gt-pin { cursor: grabbing }
+#gjRoot .gt-drag .gt-moving { pointer-events: none; z-index: 4; opacity: .88 }
+.gt-guide.gt-invalid b { background: #a53928 }
+.gt-footer {
+  justify-content: space-between;
+  border-top: 1px solid #e3ebf1;
+  margin-top: 4px;
+  min-height: 42px;
+  padding-top: 6px;
+}
+.gt-info { font-weight: 650; color: #255069; line-height: 1.35; word-break: keep-all }
+.gt-readonly .gt-plot, .gt-readonly .gt-observation { cursor: default }
+.gt-info.gt-invalid, .gp-suggest em { font-style: normal; color: #a23d21 }
+.gt-tools { gap: 4px; flex-shrink: 0 }
+#gjRoot .gt-tools button { font-size: 12px; padding: 0 10px; min-width: 34px; background: #f6fafb; border: 1px solid #c6d9e1; border-radius: 7px }
+#gjRoot .gt-tools button:hover { background: #e0f2ee }
+#gjRoot .gt-tools [data-gt=delete] { color: #aa402f }
+#gjRoot .gt-tools [data-gt=close] { font-size: 18px }
+.gt-diff { margin: 8px 0; color: #536b7d; font-size: 12px; gap: 4px; flex-wrap: wrap }
+:is(.gt-diff,.gt-colors) span {
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 650;
+  color: #3c5970;
+  background: #edf3f7;
+  border-radius: 5px;
+}
+:is(.gt-diff,.gt-colors) span:nth-child(2) { color: #006651; background: #dbf5ea }
+:is(.gt-diff,.gt-colors) span:nth-child(3), .gp-moved { color: #24559f; background: #e8f1ff }
+:is(.gt-diff,.gt-colors) span:nth-child(4), .gp-removed { color: #a33c2b; background: #ffebe8 }
+.gp-removed { padding: 6px 8px; font-size: 12px; border-radius: 6px }
+.gp-trip small { grid-column: 1/-1; text-align: left; font-size: 12px; font-weight: 650 }
+.gp-new small, .gp-suggest b { color: #006c56 }
+.gp-trip .gp-trip-load { color: #536b7d; font-size: 11px; font-weight: 500 }
+.gp-trip .gp-trip-load strong { color: #ad4233; margin-left: 4px }
+.gp-suggest { margin-top: 6px; text-align: right; font-size: 12px; color: #334f65 }
+.gp-suggest b { margin-right: 4px }
+.gp-bulk { border-top: 1px solid #d9e5eb; margin-top: 10px; padding-top: 9px }
+.gp-spread-hint { margin-top: 5px }
+@media (max-width: 1050px) {
+  .gt-footer { flex-wrap: wrap }
+  .gt-name { display: none }
+  .gt-colors { gap: 3px }
+  .gt-header strong { font-size: 13px }
+}
+@media (max-width: 900px) {
+  .gt-limit-label { display: none }
+  .gt-header { flex-wrap: wrap }
+}
+@media (max-width: 820px) {
+  .gp-timing .gp-top { padding-block: 5px }
+  .gp-timing .gp-title { margin-bottom: 4px }
+  .gp-timing .gp-tabs { margin-block: 5px }
+  .gp-timing .gp-current { margin-block: 1px }
+  .gp-timing .gp-range { margin: 3px 0 }
+  .gp-timing .gp-time-card { display: flex; flex-direction: column }
+  .gp-timing .gp-counters { order: 1; margin-bottom: 0 }
+  .gp-timing .gp-bulk { order: 2 }
+  .gt-editor {
+    margin: 7px -4px;
+    padding: 7px 8px 4px;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px #244c621a;
+    font-size: 12px;
+  }
+  .gt-header { padding-bottom: 12px; gap: 4px }
+  .gt-header strong { font-size: 12px }
+  .gt-header strong span { display: none }
+  .gt-legend { font-size: 11px; gap: 6px }
+  .gt-plot { margin: 0 23px 0 34px }
+  #gjRoot .gt-pin.gt-wide { width: 58px }
+  .gt-pin.gt-wide i { width: 53px; gap: 2px }
+  .gt-pin.gt-wide i svg { width: 13px }
+  .gt-pin.gt-dense i svg { display: none }
+  .gt-upper, .gt-lower, .gt-axis-label { right: calc(100% + 5px) }
+  .gt-load { height: clamp(48px, 7vh, 88px) }
+  .gt-track { height: 39px }
+  .gt-scale { height: 17px }
+  .gt-scale span { top: 2px }
+  .gt-footer { min-height: 24px; padding-top: 4px; margin-top: 0; gap: 4px }
+  .gt-colors { display: none }
+  .gt-tools { width: 100%; justify-content: end }
+  #gjRoot .gt-tools button { min-height: 40px; min-width: 40px }
+  .gt-failure b { font-size: 10px }
+  #gjRoot .gt-pin.gt-dense { width: 14px }
+  .gt-pin.gt-dense i { width: 9px; font-size: 0; box-shadow: 0 0 0 1px white }
+  #gjRoot .gt-pin.gt-crowded, .gt-pin.gt-crowded i { width: 4px }
+}
+@media (min-width: 821px) and (max-height: 820px) {
+  .gp-timing .gp-counters { margin: 6px 0 }
+  .gp-timing .gp-time-card { padding-block: 8px }
+  .gp-timing .gp-times { padding-top: 7px }
+}
+@media (max-width: 360px) {
+  #gjRoot.gp-timing .gp-range input[data-gp] { min-width: 54px }
+  #gjRoot.gp-timing .gp-range button[data-gp] { padding-inline: 2px }
+  .gp-timing .gp-time-card > .gp-hint { font-size: 11px }
+  .gp-timing .gp-suggest { font-size: 11px }
+  .gt-legend { gap: 4px }
+  .gt-legend b:before { width: 9px }
+  .gt-header { font-size: 11px }
+}
+
 .gpp-path {
   container-type: inline-size;
   padding: 0 2px 10px;
@@ -5658,6 +5978,85 @@ tr:hover td {
   }
 }
 
+/* Keep the analysis window and the service scope visible while scrolling. */
+.gpp-scope, .gpp-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.gpp-scope {
+  flex-wrap: wrap;
+  background: #f4f7fb;
+  padding: 7px 8px;
+  color: #50677c;
+  font-size: 12px;
+  border-radius: 7px;
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+.gpp-scope b { color: #233f55 }
+.gpp-scope div:last-child b { color: #99511c }
+.gpp-switch { flex: 1; min-width: 0 }
+.gpp-scope-note { font-size: 11.5px; color: #885227; padding: 0 4px 5px; word-break: keep-all }
+.gpp-stats { padding: 3px 1px; gap: 4px }
+#gjRoot .gpp-path [data-gpp=focus] { margin-left: auto; border: none; background: none; color: #006754 }
+#gjRoot .gpp-path [data-gpp=top] { display: none }
+.gpp-row.gpp-selected { background: #dff5ed; box-shadow: inset 0 0 0 1px #71beac }
+.gpp-row.gpp-selected:after { border-color: #00765e; background: #00765e }
+.gpp-focus-note {
+  font-size: 12px;
+  color: #2f5070;
+  background: #edf5ff;
+  padding: 5px 9px;
+  border-radius: 6px;
+  margin-bottom: 5px;
+}
+.gpp-focus-note div { font-size: 11px }
+@media (max-width: 820px) {
+  #gjRoot .gpp-path [data-gpp] { min-height: 40px }
+  #gjRoot .gpp-path [data-gpp=top] { display: inline-flex; padding-inline: 6px }
+  #gjRoot .gpp-tools button[data-gp=map] { padding-inline: 7px; white-space: nowrap }
+  #gjRoot .gpp-switch button[data-gpp] { min-height: 35px; padding-inline: 4px }
+  #gjRoot .gpp-stats button[data-gpp=focus] { min-height: 30px; padding-block: 1px }
+  .gpp-stats { font-size: 11.5px }
+  .gpp-path .gpp-top { position: sticky; top: 0; box-shadow: 0 3px 6px #23547109 }
+  .gpp-tools { gap: 4px }
+  .gpp-scope { font-size: 11.5px; padding: 5px }
+  .gpp-scope-note { font-size: 11px }
+  .gpp-row { min-height: 48px }
+}
+@media (max-width: 820px) and (max-height: 605px), (min-width: 821px) and (max-height: 735px) {
+  .gpp-path .gpp-top { position: static }
+}
+@container (max-width: 335px) {
+  #gjRoot .gpp-tools button { font-size: 11px; padding-inline: 4px }
+  .gpp-scope { font-size: 11px }
+}
+
+.gpp-insert mark { background: #dceaff; color: #1b4584; padding: 1px 2px; border-radius: 3px; font-weight: 700 }
+.gpp-revised { display: none; font-size: 11px; color: #215385; padding: 2px 4px; background:#eef5ff }
+#gjRoot .gp-badge [data-gp=foldMap] { display: none }
+#gjRoot .gp-path:has(.gpp-path) { padding-top: 0 }
+.gpp-top { padding-top: 5px }
+@media (max-width: 820px) {
+  .gpp-revised { display: block }
+  #gjRoot .gp-badge [data-gp=foldMap] {
+    display: inline-flex;
+    background: #eff9f6;
+    color: #006651;
+  }
+}
+@media (min-width: 821px) and (max-height: 840px) {
+  #gjRoot .gp-panel:has(.gp-path:not([hidden])) .gp-top { padding-block: 6px }
+  #gjRoot .gp-panel:has(.gp-path:not([hidden])) .gp-tabs { margin-block: 4px }
+  #gjRoot .gp-panel:has(.gp-path:not([hidden])) .gp-title { margin-bottom: 4px }
+  .gpp-focus-note div { display: none }
+  .gpp-scope { padding-block: 4px; margin-bottom: 3px }
+  #gjRoot .gpp-path [data-gpp=focus] { min-height: 22px; padding-block: 0 }
+  .gpp-stats { padding-block: 1px }
+}
+
 .gpc {
   container-type: inline-size;
   color: #192f43;
@@ -5852,6 +6251,98 @@ tr:hover td {
   .gpc-title {
     font-size: 13px;
   }
+}
+
+.gpc-stretch {
+  border-top: 2px solid #087967;
+  margin-top: 3px;
+  padding-top: 9px;
+}
+.gpc-bound { display: flex; align-items: center; gap: 7px; word-break: keep-all; overflow-wrap: anywhere }
+.gpc-bound span {
+  flex: none;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #e4f6f1;
+  color: #006a57;
+  border-radius: 5px;
+}
+.gpc .gpc-bridge {
+  color: #50697b;
+  padding: 2px 0;
+  font-size: 11.5px;
+  background: white;
+}
+.gpc-bridge div { margin-bottom: 3px; overflow-wrap: anywhere; color: #2c485e }
+.gpc-bridge b { color: #254d78; padding-right: 4px }
+.gpc .gpc-stretch th:last-child { width: 24% }
+.gpc .gpc-stretch th:first-child { width: 26% }
+.gpc-method, .gpc-direct {
+  margin-top: 6px;
+  color: #4b6578;
+  word-break: keep-all;
+  font-size: 12px;
+}
+.gpc-method summary, .gpc-direct summary {
+  padding: 7px;
+  cursor: pointer;
+  color: #27455c;
+  font-weight: 650;
+  background: #f3f7fa;
+  border-radius: 7px;
+}
+.gpc-method p { padding-inline: 5px; margin: 7px 0 }
+.gpc-legs { border: 1px solid #dce7ed; border-radius: 9px; overflow: hidden; margin-bottom: 7px }
+.gpc-legs > div, #gjRoot .gpc-leg, #gjRoot .gpc-jumps button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  text-align: left;
+}
+.gpc-legs > div { padding: 4px 8px; background: #f0f4f8; color: #405b73 }
+.gpc-legs[data-path=next] > div { background: #e7f7f2; color: #006c57 }
+#gjRoot .gpc-legs [data-gpc=showPath] { font-size: 11.5px; padding: 0 7px; min-height: 27px }
+#gjRoot .gpc-leg {
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-top: 1px solid #e4edf2;
+  border-radius: 0;
+  background: white;
+  color: #223e56;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#gjRoot .gpc-leg:is(:hover, [aria-pressed=true]) { background: #f3faf8; box-shadow: inset 3px 0 #0e8270 }
+.gpc-leg small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: #50697c }
+.gpc-leg b { color: #04725f; flex: 0 0 64px; text-align: right }
+.gpc-leg .gpc-hot { color: #b53d2c }
+.gpc-leg i {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  margin-top: 4px;
+  background: linear-gradient(to right,currentColor var(--pct),#e5ecf0 var(--pct));
+}
+#gjRoot .gpc-jumps button {
+  width: 100%;
+  border: 1px solid #b2ddce;
+  color: #006650;
+  margin: 5px 0;
+  padding: 6px;
+  background: #f1fbf7;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.gpc-jumps b { flex: none }
+.gpc-jumps span { flex: 1 }
+@media (max-width:820px) {
+  #gjRoot .gpc-legs [data-gpc=showPath], #gjRoot .gpc-jumps button { min-height: 38px }
+  .gpc-method summary, .gpc-direct summary { padding-block: 11px }
 }
 
 .gi-tabs,
@@ -9095,6 +9586,169 @@ tr:hover td {
     padding: 3px;
     font-size: 10.5px;
   }
+}
+
+/* Keep the latest outcome in view when switching between a long report and an edit. */
+.gp-compare, .gp-sheet { overflow-anchor: none }
+.gp-top .gp-history-label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1px 6px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.gp-top .gp-history-label span {
+  grid-column: 1 / -1;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ge-effect, .ge-basis {
+  border: 1px solid #d5e3ea;
+  border-radius: 10px;
+  background: #f5f9fb;
+  color: #203a4f;
+  font-variant-numeric: tabular-nums;
+}
+.ge-effect { margin: 2px 0 10px; overflow: hidden }
+.ge-head, .ge-line, .ge-basis > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  gap: 4px 10px;
+  font-size: 12px;
+}
+.ge-head, .ge-basis > div { justify-content: space-between }
+.ge-head strong { font-weight: 750 }
+.ge-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-block: 1px solid #e1eaf0;
+  background: white;
+  text-align: center;
+  padding: 8px 0;
+}
+.ge-stats > div + div { border-left: 1px solid #e1eaf0 }
+.ge-stats b { display: block; font-size: 14px; margin-top: 1px }
+.ge-effect small, .ge-basis small { font-size: 11.5px; color: #455e74 }
+.ge-line { padding-block: 5px; font-size: 11.5px }
+.ge-line + .ge-line { border-top: 1px solid #e1eaf0 }
+.ge-line > span { white-space: nowrap }
+.ge-line > small { min-width: 80px }
+.ge-basis { margin-top: 7px }
+.ge-basis > div { padding: 5px 8px; flex-wrap: nowrap; gap: 5px; line-height: 1.35 }
+.ge-basis > div + div { padding-top: 1px }
+.ge-basis > div span { overflow-wrap: anywhere; min-width: 0 }
+.ge-basis b { white-space: nowrap; font-size: 11.5px; color: #00735c }
+.ge-basis b.ge-pending { color: #9c4a0c }
+#gjRoot .gp-panel .ge-basis [data-gp] { flex: 1; padding: 0 4px; font-size: 12px }
+#gjRoot .ge-basis [data-gp][aria-pressed=true] {
+  color: #00624e; background: #e0f5ee; border-color: #63ac9d;
+}
+.gh-item label b { white-space: normal; overflow-wrap: anywhere }
+.gh-grid { container-type: inline-size }
+.ge-set {
+  position: sticky;
+  left: 0;
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #19394e;
+  border-bottom: 1px solid #d1e1eb;
+}
+.ge-title {
+  display: flex;
+  gap: 4px 12px;
+  background: #f3f7fb;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+.ge-title strong { color: #006955 }
+#gjRoot .ge-title button { margin-left: auto; color: #005959; font-size: 12px }
+.ge-columns, .ge-plan {
+  display: grid;
+  grid-template-columns: minmax(150px, 2.7fr) repeat(5, minmax(0, 1fr));
+  padding: 5px 9px;
+  gap: 6px;
+  align-items: center;
+  text-align: right;
+}
+.ge-columns {
+  background: #fff;
+  color: #4b6577;
+  font-size: 12px;
+  border-top: 1px solid #d5e0e8;
+}
+.ge-columns b, .ge-key { text-align: left }
+.ge-plan {
+  border-top: 1px solid #dbe6ee;
+  min-height: 49px;
+  line-height: 1.4;
+}
+.ge-plan.ge-ref { background: #edf6fc }
+.ge-plan.ge-target { background: #f1faf7 }
+.ge-plan [data-field] small { display: none }
+.ge-plan em { font-size: 11px; display: block; color: #526779; font-style: normal }
+.ge-plan em:is(.gh-good,.gh-bad) { font-weight: 700 }
+.ge-key > b, #gjRoot .gh-dialog .ge-key button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  padding: 2px 0;
+  white-space: normal;
+  text-align: left;
+  gap: 5px;
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  color: #18394e;
+  font-weight: 650;
+  line-height: 1.45;
+}
+#gjRoot .ge-key button:is(:hover,:focus-visible) { color: #006751; text-decoration: underline }
+.ge-key span {
+  flex: none;
+  background: #e9eef3;
+  border-radius: 4px;
+  padding: 1px 4px;
+  color: #455d74;
+  font-size: 11px;
+}
+.ge-ref .ge-key span { background: #d4e8fa; color: #225e88 }
+.ge-target .ge-key span { background: #d0eee4; color: #006652 }
+.ge-key svg { margin-left: auto; flex: none }
+.ge-set p { padding: 8px 10px; color: #476479; font-size: 11.5px; background: #f8fafc }
+@container (max-width: 620px) {
+  .ge-title { padding: 8px; gap: 2px; flex-direction: column; align-items: start }
+  .ge-columns { display: none }
+  .ge-plan {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    text-align: center;
+    font-size: 12px;
+    padding: 5px;
+  }
+  .ge-key {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 3px;
+  }
+  .ge-key small { flex: none }
+  .ge-plan [data-field] small { display: block; font-size: 10.5px }
+  .ge-plan [data-field] { min-width: 0; overflow-wrap: anywhere }
+  .ge-plan [data-field] + [data-field] { border-left: 1px solid #dce6ed }
+  .ge-plan [data-field] b { font-size: 12.5px }
+}
+@media (max-width:820px) {
+  #gjRoot .gp-panel .ge-basis [data-gp] { min-height: 36px }
+  .ge-stats b { font-size: 13px }
+  .ge-head,.ge-line { gap: 3px 7px; padding-inline: 7px }
 }
 
 /* Gwangju route designer */
@@ -20413,6 +21067,7 @@ function gjPlanPath(host, pack, lookup, api) {
       b.setAttribute('aria-pressed', 'false');
     }
     api.preview(null, null);
+    position();
     return true;
   }
   function propose(options, at = 0) {
@@ -20452,8 +21107,7 @@ function gjPlanPath(host, pack, lookup, api) {
       ${action('cancelReview', '취소')}${action('confirm', '편집안에 반영')}</div>
       ${remove ? '<small>기존 경로로 복원한 뒤 전체 변경 영향을 다시 표시합니다.</small>' : api.influence(path, revised)}`;
     box.hidden = false;
-    host.scrollTop = 0;
-    if (getComputedStyle(host).overflowY === 'visible') box.scrollIntoView({ block: 'nearest' });
+    position();
     api.preview(path, revised);
   }
   function mapPick(hit) {
@@ -20501,7 +21155,8 @@ function gjPlanPath(host, pack, lookup, api) {
       if (paths.some((p) => p.via.length && p.from < i && i < p.to)) continue;
       const end = i === stations.length - 1;
       const via = paths.find((p) => p.from === i && p.via.length);
-      const selected = i === index || (via && index > i && index < via.to);
+      const focus = state.focus ?? index;
+      const selected = i === focus || (via && focus > i && focus < via.to);
       const skip = paths.some((p) => p.from < i && i < p.to && !p.via.length);
       const locked = via || paths.some((p) => p.to === i && p.via.length);
       const n = choices.filter(({ path }) => path.from === i).length;
@@ -20518,16 +21173,18 @@ function gjPlanPath(host, pack, lookup, api) {
           : '승하차를 제외하고 정차 시간을 최대 15초 줄입니다';
         control = action('pass', command, `${at} title="${title}" aria-label="${name(id)} ${command}"`);
       }
-      rows.push(`<div class="gpp-row${skip ? ' gpp-skip' : ''}${selected ? ' gpp-selected' : ''}" data-row="${i}">
+      rows.push(`<div class="gpp-row${skip ? ' gpp-skip' : ''}${selected ? ' gpp-selected' : ''}" data-row="${i}" ${selected ? 'aria-current="location"' : ''}>
         ${end ? `<span class="gpp-label">${text}</span>` : action('select', text, `${at} aria-pressed="${!!selected}"`)}
         ${n ? action('near', '경유 ' + n + '안', `${at} aria-label="${name(id)}에서 경유 후보 ${n}개 보기"`) : ''}
         ${control}
       </div>`);
       if (!via) continue;
       const removed = stations.slice(i + 1, via.to);
+      const added = via.via.map(stopId => state.revised?.includes(stopId)
+        ? '<mark>' + name(stopId) + '</mark>' : name(stopId));
       rows.push(`<div class="gpp-insert">
         <div><strong>${removed.length ? '교체 경로' : '경유 추가'}</strong>${action('undo', '원래 경로로', at)}</div>
-        ${names(via.via)}
+        ${added.join(' → ')}
         ${removed.length ? `<small>제외 · ${names(removed)}</small>` : ''}
       </div>`);
     }
@@ -20571,8 +21228,31 @@ function gjPlanPath(host, pack, lookup, api) {
     );
   }
 
+  // On phones the whole editing sheet scrolls, on desktop just the route list.
+  function position(force = true) {
+    if (!host.getClientRects().length) return;
+    const sheet = host.closest('.gp-sheet');
+    const mobile = getComputedStyle(sheet).display !== 'contents';
+    const view = mobile ? sheet : host;
+    const header = host.querySelector('.gpp-top');
+    if (!header) return;
+    const row = host.querySelector(staged ? '.gpp-review' : '.gpp-selected');
+    const start = view.getBoundingClientRect().top;
+    const sticky = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+    const top = start + sticky;
+    const origin = host.getBoundingClientRect().top - start + view.scrollTop;
+    if (!row || staged) {
+      view.scrollTop = Math.max(0, origin);
+      return;
+    }
+    const box = row.getBoundingClientRect();
+    if (!force && box.top >= top && box.bottom <= start + view.clientHeight) return;
+    const remaining = view.clientHeight - sticky - box.height;
+    const y = box.top - top - Math.max(0, remaining * .34);
+    view.scrollTop = Math.max(origin, view.scrollTop + y);
+  }
   function render(next) {
-    if (next.pattern !== state?.pattern) mode = 'stops';
+    if (next.pattern !== state?.pattern || (next !== state && next.entering)) mode = 'stops';
     staged = null;
     state = next;
     preview = -1;
@@ -20582,29 +21262,27 @@ function gjPlanPath(host, pack, lookup, api) {
     const delta = edited.offsets.at(-1) - pattern.offsets.at(-1);
     host.innerHTML = `<div class="gpp-path">
       <div class="gpp-top">
-        <div class="gpp-switch">
+        <div class="gpp-scope">
+          <div><span>분석</span> <b>${state.interval}</b></div>
+          <div><span>경로 적용</span> <b>${esc(state.scope)}</b></div>
+        </div>
+        <div class="gpp-tools"><div class="gpp-switch">
           ${action('stops', '정차 설정', `aria-pressed="${mode === 'stops'}"`)}
           ${action('paths', '경유 후보 ' + choices.length, `aria-pressed="${mode === 'paths'}"`)}
-        </div>
+        </div>${api.mapControl()}${action('top','상단 ↑','aria-label="노선과 구간 선택으로 이동"')}</div>
         <div class="gpp-stats" role="status">정차 ${edited.stops.length}곳 · 소요 ${duration(edited.offsets.at(-1))}
           ${delta ? `<b>${diff(delta)}</b>` : ''}
+          ${mode === 'stops' ? action('focus', '선택 위치', 'aria-label="선택한 승강장으로 이동"') : ''}
         </div>
+        ${mode === 'stops' ? '<div class="gpp-scope-note">무정차로 선택한 곳에서는 하루 종일 이 경로의 버스를 타거나 내릴 수 없습니다.</div>' : ''}
+        ${mode === 'stops' && state.revised ? '<div class="gpp-revised">수정 구간 · ' + names(state.revised) + '</div>' : ''}
       </div>
       <div class="gpp-review" hidden></div>
       ${mode === 'stops' ? rowList() : cards(edited)}
-      ${mode === 'stops' ? '<p class="gpp-hint">무정차로 바꾸면 해당 승강장에서 승하차할 수 없으며, 정차 시간은 한 곳당 최대 15초 줄어듭니다.</p>' : ''}
+      ${mode === 'stops' ? '<p class="gpp-hint">무정차로 설정해도 기존 도로를 따라 운행합니다. 정차 시간은 한 곳당 최대 15초 줄어듭니다.</p>' : ''}
     </div>`;
     host.querySelector('.gpp-path').addEventListener('click', click);
-    const selected = host.querySelector('.gpp-selected');
-    if (!selected) host.scrollTop = 0;
-    else {
-      const header = host.querySelector('.gpp-top');
-      const top = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
-      const pos = selected.getBoundingClientRect().top - host.getBoundingClientRect().top;
-      if (pos < top || pos + selected.offsetHeight > host.clientHeight) {
-        host.scrollTop += pos - top - Math.max(0, (host.clientHeight - top - selected.offsetHeight) / 2);
-      }
-    }
+    position();
   }
   function click(e) {
     const b = e.target.closest('[data-gpp]');
@@ -20613,6 +21291,14 @@ function gjPlanPath(host, pack, lookup, api) {
     const i = Number(b.dataset.at);
     const n = Number(b.dataset.choice);
     const cmd = b.dataset.gpp;
+    if (cmd === 'top') {
+      host.closest('.gp-sheet').scrollTop = 0;
+      return;
+    }
+    if (cmd === 'focus') {
+      if (staged) cancelPreview();
+      return position();
+    }
     if (cmd === 'cancelReview') return cancelPreview();
     if (cmd === 'confirm' && staged) {
       const { revised, index } = staged;
@@ -20664,12 +21350,147 @@ function gjPlanPath(host, pack, lookup, api) {
   }
   return {
     render,
+    position,
     mapPick,
     cancelPreview,
     get choices() {
       return choices;
     },
   };
+}
+
+// Keep the same direction and departure pattern on both sides. Consecutive
+// shared stops bound a changed stretch even when comparing two edited plans.
+function gjChangedStretches(left, right) {
+  if (left.length === right.length && left.every((id, i) => right[i] === id)) return [];
+  const lengths = left.concat(null).map(() => new Uint16Array(right.length + 1));
+  for (let i = left.length - 1; i >= 0; i--) {
+    for (let j = right.length - 1; j >= 0; j--) {
+      lengths[i][j] = left[i] === right[j]
+        ? 1 + lengths[i + 1][j + 1]
+        : Math.max(lengths[i + 1][j], lengths[i][j + 1]);
+    }
+  }
+  const spans = [];
+  let a, b;
+  for (let i = 0, j = 0; i < left.length && j < right.length;) {
+    if (left[i] !== right[j]) {
+      if (lengths[i + 1][j] >= lengths[i][j + 1]) i++;
+      else j++;
+      continue;
+    }
+    if (a != null && (i > a + 1 || j > b + 1))
+      spans.push({ start: left[a], end: left[i], old: [a, i], next: [b, j] });
+    a = i++;
+    b = j++;
+  }
+  return spans;
+}
+
+// Count one vehicle per traversal, even across several legs. Load is weighted
+// only by seconds inside [from,to); refusals belong to the boarding instant.
+function gjMeasureStretch(p, [start, end], from, to, capacity) {
+  const cap = p.capacity ?? capacity;
+  const legs = [];
+  for (let j = start; j < end; j++) {
+    const a = p.stops[j], b = p.stops[j + 1];
+    legs.push({
+      id: p.routeId + ':' + p.dir + ':' + a + '>' + b, a, b,
+      duration: p.offsets[j + 1] - p.offsets[j], trips: 0, denied: 0, seconds: 0, weight: 0,
+    });
+  }
+  let trips = 0, full = 0, peak = null, peakAt = null;
+  for (const [i, t] of p.departures.entries()) {
+    if (t + p.offsets[start] >= to || t + p.offsets[end] <= from) continue;
+    trips++;
+    let saturated = false;
+    for (let j = start; j < end; j++) {
+      const at = t + p.offsets[j];
+      const enter = Math.max(at, from);
+      const seconds = Math.min(to, t + p.offsets[j + 1]) - enter;
+      if (seconds <= 0) continue;
+      const k = i * p.stops.length + j;
+      const pct = (100 * p.loads[k]) / cap;
+      if (p.loads[k] >= cap) saturated = true;
+      const leg = legs[j - start];
+      leg.trips++;
+      leg.seconds += seconds;
+      leg.weight += pct * seconds;
+      if (at >= from) leg.denied += p.denials[k];
+      if (peak == null || pct > peak || (pct === peak && enter < peakAt)) {
+        peak = pct;
+        peakAt = enter;
+      }
+    }
+    if (saturated) full++;
+  }
+  let weight = 0, seconds = 0;
+  for (const leg of legs) {
+    seconds += leg.seconds;
+    weight += leg.weight;
+    leg.avg = leg.seconds ? leg.weight / leg.seconds : null;
+    if (!leg.trips) leg.denied = null;
+  }
+  return {
+    legs, trips, full, seconds, weight, peak, peakAt, avg: seconds ? weight / seconds : null,
+    duration: p.offsets[end] - p.offsets[start], denied: legs[0].denied,
+    stops: p.stops.slice(start, end + 1),
+  };
+}
+
+// Reuse one time window and one set of endpoints for all saved variants.
+// An absent link, an idle link and a bus with zero passengers are distinct.
+function gjMeasureService(result, { route, dir, link, span, pattern, from, to }) {
+  let weight = 0, seconds = 0, trips = 0, full = 0, peak = null;
+  let matched = false, denied = null, lineDenied = null;
+  for (const [k, p] of result.patterns.entries()) {
+    if (String(p.routeId) !== String(route)) continue;
+    const last = p.stops.length - 1;
+    const measure = (a, b) => gjMeasureStretch(p, [a, b], from, to, result.capacity);
+    const all = measure(0, last);
+    const refusals = part => part.legs.reduce((sum, leg) => sum + (leg.denied || 0), 0);
+    if (all.trips) lineDenied = (lineDenied ?? 0) + refusals(all);
+    if (p.dir !== dir) continue;
+    const include = (part, count) => {
+      matched = true;
+      if (!part.trips) return;
+      trips += part.trips;
+      full += part.full;
+      seconds += part.seconds;
+      weight += part.weight;
+      peak = Math.max(peak ?? 0, part.peak);
+      if (count != null) denied = (denied ?? 0) + count;
+    };
+    if (span) {
+      if (k !== pattern) continue;
+      const a = p.stops.indexOf(span.start);
+      const b = p.stops.indexOf(span.end, a + 1);
+      // Ambiguous repeated stops on a loop are not interchangeable.
+      if (a < 0 || b < 0 || p.stops.indexOf(span.start, a + 1) >= 0 ||
+          p.stops.indexOf(span.end, b + 1) >= 0) continue;
+      const part = measure(a, b);
+      include(part, part.denied);
+    } else if (link) {
+      for (let j = 0; j < last; j++) {
+        if (all.legs[j].id !== link) continue;
+        const part = measure(j, j + 1);
+        include(part, part.denied);
+      }
+    } else include(all, refusals(all));
+  }
+  return { matched, trips, full, peak, avg: seconds ? weight / seconds : null, denied, lineDenied };
+}
+
+function gjStretchComparison(before, after, route, dir, n, link, from, to) {
+  const matches = (p) => p && String(p.routeId) === route && p.dir === dir;
+  const prior = before.patterns[n], revised = after.patterns[n];
+  if (!matches(prior) || !matches(revised)) return [];
+  return gjChangedStretches(prior.stops, revised.stops).map((span) => {
+    const old = gjMeasureStretch(prior, span.old, from, to, before.capacity);
+    const next = gjMeasureStretch(revised, span.next, from, to, after.capacity);
+    const selected = [old, next].some(x => x.legs.some(leg => leg.id === link));
+    return { ...span, old, next, selected };
+  });
 }
 
 // One lightweight route index and the most recent time slice per completed run.
@@ -20682,6 +21503,7 @@ function gjPlanComparison({
   lookup,
   route,
   dir = 0,
+  pattern,
   link,
   stop,
   from,
@@ -20808,6 +21630,9 @@ function gjPlanComparison({
     }
   }
   const selected = options.get(link);
+  const n = pattern ?? before.patterns.findIndex(p =>
+    String(p.routeId) === route && p.dir === dir && (!selected || p.stops.includes(selected.a)));
+  const changes = gjStretchComparison(before, after, route, dir, n, link, from, to);
   const opposite = selected && (b.focus.reverse(link) || a.focus.reverse(link));
   const sid = stop != null ? String(stop) : selected?.a;
   function platform(x) {
@@ -20815,7 +21640,13 @@ function gjPlanComparison({
     return s ? { ...s, entries: s.board + s.transfer } : { entries: 0, off: 0, calls: 0, denied: 0 };
   }
   const pick = (x) => (selected ? x.links.get(link) : find(x));
-  const target = [pick(a), pick(b)].map((s) => s || { trips: 0 });
+  const target = [pick(a), pick(b)].map((s, i) => {
+    if (!s?.trips) return { ...s, trips: 0, full: null };
+    const { full } = gjMeasureService(i ? after : before, {
+      route, dir, link: selected?.id, from, to,
+    });
+    return { ...s, full };
+  });
   const seriesOf = (x) =>
     x.focus.series(selected ? { type: 'link', id: link } : { type: 'line', id: route });
   const oldRows = seriesOf(a),
@@ -20841,6 +21672,8 @@ function gjPlanComparison({
   return {
     directions,
     dir,
+    changes,
+    stretch: changes.find(s => s.selected),
     selected,
     opposite,
     options: [...options.values()],
@@ -20906,7 +21739,75 @@ function gjPlanCompare(container, options) {
     <tbody>${rows}</tbody></table>`;
   const note = (s) => '<div class="gpc-note">' + s + '</div>';
   const flag = (s) => '<div class="gpc-alert">' + s + '</div>';
-  const state = (h) => (h.state === 'new' ? '신설' : h.state === 'removed' ? '폐지' : '');
+  const { stretch, changes } = view;
+  const seconds = (s) =>
+    (s >= 60 ? Math.floor(s / 60) + '분' : '') + (s % 60 || !s ? (s >= 60 ? ' ' : '') + (s % 60) + '초' : '');
+  const endpoints = (s) => esc(station(s.start)) + ' → ' + esc(station(s.end));
+  const changeTag = (s) => s.old.legs.length === 1 ? '경유 ' + (s.next.legs.length - 1) + '곳 추가'
+    : s.next.legs.length === 1 ? '중간 정차 ' + (s.old.legs.length - 1) + '곳 제외' : '경로 교체';
+  function jumpList() {
+    const others = changes.filter(s => s !== stretch);
+    if (!others.length) return '';
+    return `<div class="gpc-jumps">${others.map(s =>
+      `<button type="button" data-gpc="stretch" data-id="${esc(s.old.legs[0].id)}">
+        <b>변경 경로 보기</b><span>${endpoints(s)}</span>›</button>`).join('')}</div>`;
+  }
+  function pathSide(part, before) {
+    const side = before ? 'old' : 'next';
+    const label = before ? '기존안' : '수정안';
+    const bars = part.legs.map(leg => {
+      const hot = leg.avg >= threshold;
+      const load = leg.avg == null ? '운행 없음' : value(leg.avg, '%');
+      const text = esc(segment(leg));
+      return `<button type="button" class="gpc-leg" data-gpc="leg" data-side="${side}" data-id="${esc(leg.id)}"
+        aria-pressed="${options.mapSide === side && leg.id === options.mapKey}"
+        title="${label} · ${text} 지도에서 보기">
+        <span>${text}<small>${seconds(leg.duration)} · ${leg.trips}편 · 탑승 실패 ${value(leg.denied, '회')}</small></span>
+        <b class="${hot ? 'gpc-hot' : ''}">${load}<i style="--pct:${leg.avg || 0}%"></i></b>
+      </button>`;
+    });
+    return `<section class="gpc-legs" data-path="${side}">
+      <div><b>${label} · ${bars.length}구간</b><button type="button" data-gpc="showPath" data-side="${side}"
+        aria-label="${label} 전체 변경 경로 지도에서 보기">경로 지도</button></div>
+      ${bars.join('')}</section>`;
+  }
+  function compareStretch(s) {
+    const pair = [s.old, s.next];
+    const dt = s.next.duration - s.old.duration;
+    const stopsBetween = (part) => part.stops.slice(1, -1).map(id => esc(station(id))).join(' · ');
+    const takenOut = stopsBetween(s.old);
+    const added = stopsBetween(s.next);
+    return `<section class="gpc-stretch">
+      <div class="gpc-bound"><span>${changeTag(s)}</span> <b>${endpoints(s)}</b></div>
+      <div class="gpc-alert gpc-bridge">
+        ${takenOut ? '<div><b>정차 제외</b> ' + takenOut + '</div>' : ''}
+        ${added ? '<div><b>경유 추가</b> ' + added + '</div>' : ''}
+        연속 정차 구간이 달라 공통 출발점과 도착점을 기준으로 비교합니다.
+      </div>
+      ${table('target', '경로 전체',
+        row(pair, 'avg', '평균 혼잡도', '%') +
+        row(pair, 'peak', '최고 혼잡도', '%') +
+        '<tr data-metric="duration"><th scope="row">소요 시간</th><td>' + seconds(s.old.duration) +
+        '</td><td>' + seconds(s.next.duration) + '</td><td>' +
+        (dt ? '<span class="' + (dt > 0 ? 'gpc-higher' : 'gpc-lower') + '">' +
+          (dt > 0 ? '+' : '−') + seconds(Math.abs(dt)) + '</span>' : '동일') + '</td></tr>' +
+        row(pair, 'trips', '통과 편수', '편', false) +
+        row(pair, 'full', '만차 편수', '편') +
+        row(pair, 'denied', '탑승 실패', '회'))}
+      ${note('출발 승강장 ' + esc(station(s.start)) + '의 탑승 실패를 비교합니다.')}
+      <details class="gpc-method"><summary>경로 비교 기준</summary>
+        <p>선택한 방향과 출발지의 운행편만 비교합니다. 평균 혼잡도는 분석 시간과 겹치는 구간별 운행 초수로 가중합니다. 통과 편수는 경로 일부를 지나도 한 운행편당 한 번만 셉니다.</p>
+        <p>소요 시간은 두 끝점 사이의 편당 시간입니다. 각 구간의 탑승 실패는 그 구간의 첫 승강장에서 분석 시간 안에 만차로 거절된 횟수입니다. 운행이 없는 구간은 –로 표시합니다.</p>
+      </details>
+      <div class="gpc-title">구간별 혼잡도 <small>구간을 누르면 지도에서 확인</small></div>
+      ${pathSide(s.old, true)}${pathSide(s.next, false)}
+    </section>`;
+  }
+  const state = (h) => {
+    const changed = changes.some(s => [...s.old.legs, ...s.next.legs].some(leg => leg.id === h.id));
+    if (changed) return h.state === 'removed' ? '기존 경로' : '수정 경로';
+    return h.state === 'new' ? '신설' : h.state === 'removed' ? '폐지' : '';
+  };
   const links = view.options.map((h) => {
     const marker = state(h);
     return `<option value="${esc(h.id)}" ${h === selected ? 'selected' : ''}>${esc(segment(h))}${marker ? ' · ' + marker : ''}</option>`;
@@ -20956,18 +21857,25 @@ function gjPlanCompare(container, options) {
       <option value="">${active.label} 전체 · ${esc(station(active.end))} 방면</option>
       ${links.join('')}
     </select>
+    ${gjEffectSummary(view, options, delta)}
+    ${stretch ? compareStretch(stretch) : ''}
+    ${lost ? flag('광주 전체 · 하루 <b>신규 미도착 ' + number(lost) + '건</b> · 도착 전환 ' + number(gained) + '건') : ''}
+    ${jumpList()}
+    ${stretch ? '<details class="gpc-direct"><summary>선택한 한 구간만 보기 · ' + esc(segment(selected)) + '</summary>' : ''}
     ${hint}
     ${table(
-      'target',
+      stretch ? 'direct' : 'target',
       selected ? '선택 구간' : active.label + ' 전체',
       row(view.target, 'avg', '평균 혼잡도', '%') +
         row(view.target, 'peak', '최고 혼잡도', '%') +
         row(view.target, 'trips', selected ? '통과 편수' : '운행 편수', '편', false) +
+        row(view.target, 'full', '만차 편수', '편') +
         row(view.target, 'denied', '탑승 실패', '회'),
     )}
+    ${note('만차 편수는 선택 시간에 정원을 채운 운행편입니다. 여러 구간을 지나도 한 편으로 셉니다.')}
     ${note(selected ? '탑승 실패는 이 노선의 구간 출발 승강장에서 집계합니다.' : '선택한 시간에 운행한 편을 셉니다. 그 전에 출발한 편도 포함합니다.')}
-    ${lost ? flag('광주 전체 · 하루 <b>신규 미도착 ' + number(lost) + '건</b> · 도착 전환 ' + number(gained) + '건') : ''}
     <div class="gpc-chart"></div>
+    ${stretch ? '</details>' : ''}
     <div class="gpc-title">노선 전체 <small>선택 시간</small></div>
     ${table(
       'route',
@@ -21024,7 +21932,9 @@ function gjPlanCompare(container, options) {
     if (!btn) return;
     if (btn.dataset.gpc === 'dir' && +btn.dataset.dir !== dir)
       select(+btn.dataset.dir, opposite?.id || null, opposite?.a || null);
-    if (btn.dataset.gpc === 'affected') {
+    if (btn.dataset.gpc === 'leg' || btn.dataset.gpc === 'showPath')
+      return options.inspectPath(btn.dataset.side, btn.dataset.id);
+    if (btn.dataset.gpc === 'affected' || btn.dataset.gpc === 'stretch') {
       const h = view.options.find((l) => l.id === btn.dataset.id);
       select(dir, h.id, h.a);
     }
@@ -21041,6 +21951,104 @@ function gjPlanCompare(container, options) {
     plot.setAttribute('aria-label', '기존안과 수정안의 혼잡도 추이. 방향키로 시간대 선택');
   }
   chart.update(from, from, to);
+  return stretch;
+}
+
+// Keep observations for the comparison grid without retaining rider arrays,
+// routing indexes or the rest of a simulated day. Recompute on demand after reload.
+function gjServiceCache(limit = 8) {
+  const runs = new Map();
+  return {
+    clear: () => runs.clear(),
+    get: id => runs.get(id),
+    remember(id, run, pinned = []) {
+      if (id === 'base' || !run) return;
+      runs.delete(id);
+      runs.set(id, {
+        capacity: run.capacity,
+        patterns: run.patterns.map(({ routeId, dir, stops, offsets, departures, capacity, loads, denials }) =>
+          ({ routeId, dir, stops, offsets, departures, capacity, loads, denials })),
+      });
+      while (runs.size > limit) runs.delete([...runs.keys()].find(key => !pinned.includes(key)) ?? runs.keys().next().value);
+    },
+  };
+}
+
+function gjEffectSummary(view, options, delta) {
+  const { stretch, selected, line, daily, lost } = view;
+  const [a, b] = stretch ? [stretch.old, stretch.next] : view.target;
+  const comparable = a.avg != null && b.avg != null;
+  const scope = stretch ? '변경 경로' : selected ? '선택 구간' : '선택 방향';
+  const improved = comparable && a.avg - b.avg >= 0.05;
+  const more = (a, b) => a != null && b != null && b > a;
+  const slowed = stretch && b.duration > a.duration;
+  const warning = more(a.denied, b.denied) ? '탑승 실패 증가' :
+    more(line[0].denied, line[1].denied) ? '노선 탑승 실패 증가' :
+    more(a.full, b.full) ? '만차 편수 증가' : slowed ? '소요 시간 증가' : '';
+  const headline = !comparable ? '같은 조건에서 비교할 운행편이 없습니다' :
+    improved && b.full ? '평균 혼잡도 개선 · 만차 ' + b.full + '편 남음' :
+    improved ? '평균 혼잡도 개선' :
+    b.avg - a.avg >= 0.05 ? '평균 혼잡도 상승' : '평균 혼잡도 변화 없음';
+  const stat = (label, left, right, unit) =>
+    `<div><small>${label}</small><b>${delta(left, right, unit)}</b></div>`;
+  const context = (label, pair, key, unit) => {
+    const [x, y] = pair.map(v => v?.[key]);
+    if (x == null || y == null || x === y) return '';
+    return `<span>${label} <b>${delta(x, y, unit)}</b></span>`;
+  };
+  const route = context('탑승 실패', line, 'denied', '회') + context('혼잡 구간', line, 'hot', '곳');
+  const city = context('탑승 실패', daily, 'denied', '회') +
+    context('필요 차량', options.fleet, 'required', '대') +
+    (lost ? `<span>신규 미도착 <b class="gpc-higher">${lost.toLocaleString('ko-KR')}건</b></span>` : '');
+  const outcome = comparable && warning
+    ? (improved ? '<span class="gpc-lower">평균 혼잡도 개선</span>' : headline)
+      + ' · <span class="gpc-higher">' + warning + '</span>'
+    : headline;
+  return `<section class="ge-effect" aria-label="개선 효과와 악화 지표">
+    <div class="ge-head"><b>${scope}</b><strong class="${warning || (comparable && b.avg - a.avg >= 0.05) ? 'gpc-higher' : improved ? 'gpc-lower' : ''}">${outcome}</strong></div>
+    ${comparable ? `<div class="ge-stats">
+      ${stat('평균 혼잡도', a.avg, b.avg, '%')}
+      ${stat('최고 혼잡도', a.peak, b.peak, '%')}
+      ${stat('만차 편수', a.full, b.full, '편')}
+      ${stat('탑승 실패', a.denied, b.denied, '회')}
+    </div>` : ''}
+    ${stretch && a.duration !== b.duration ? `<div class="ge-line"><small>경로 소요 시간</small>${delta(a.duration, b.duration, '초')}</div>` : ''}
+    ${route ? `<div class="ge-line"><small>노선 · 선택 시간</small>${route}</div>` : ''}
+    ${city ? `<div class="ge-line"><small>광주 · 하루</small>${city}</div>` : ''}
+  </section>`;
+}
+
+// The title describes the schedule actually applied. Analysis may subsequently
+// move to another hour, direction or route before the user runs the plan.
+function gjScheduleTitle(p, edit, intent, changes, time, fallback) {
+  if (!edit.departures) {
+    const paths = edit.paths || [];
+    const via = paths.reduce((n, x) => n + x.via.length, 0);
+    const skip = paths.reduce((n, x) => n + x.to - x.from - 1, 0);
+    return '하루 · ' + [via && via + '곳 경유', skip && skip + '곳 무정차'].filter(Boolean).join(' · ');
+  }
+  const { from, to, origin, offset, action, value, bands } = intent || fallback;
+  if (bands && action !== 'restore') {
+    const period = bands.length > 2 ? bands[0] + ' 외 ' + (bands.length - 1) + '구간' : bands.join('·');
+    const op = { spread: '균등', transfer: '이동', plus: '추가', minus: '삭제' }[action];
+    return '기점 ' + period + ' · ' + (bands.length > 1 ? '각 ' : '') + value + '편 ' + op;
+  }
+  const { rows, removed, add, move } = changes(p.departures, edit.departures);
+  const when = t => time(t + offset);
+  const interval = from % 3600 || to % 3600 ?
+    time(from) + '–' + time(to) : time(from).slice(0, 2) + '~' + time(to).slice(0, 2) + '시';
+  const single = rows.find(row => row.kind !== 'keep');
+  let label;
+  if (action === 'spread') label = value + '편 균등';
+  else if (action === 'shift') label = Math.abs(value) + '분 ' + (value > 0 ? '늦춤' : '앞당김');
+  else if (add + move + removed.length === 1) {
+    label = when(single?.t ?? removed[0]) + (add ? ' 1편 추가' : move ? ' 이동' : ' 1편 삭제');
+  } else label = [add && add + '편 추가', move && move + '편 이동', removed.length && removed.length + '편 삭제']
+    .filter(Boolean).join(' · ');
+  const axis = origin ? '기점 ' : '';
+  const at = (single?.t ?? removed[0]) + offset;
+  const outside = add + move + removed.length === 1 && (at < from || at >= to);
+  return axis + (outside && !['spread', 'shift'].includes(action) ? '' : interval + ' · ') + label + (edit.paths?.length ? ' · 경로 변경' : '');
 }
 
 // All edits are on one direction/starting point. Minutes are the published
@@ -21126,6 +22134,55 @@ function gjAdjustTrips(deps, win, action, value) {
   return out.sort((x, y) => x - y).map((m) => m * 60);
 }
 
+
+// Match each departure at most once, including duplicate published minutes.
+// A drag or typed edit keeps the identity of its departure across sort/undo.
+// For redistributed or imported schedules, keep exact matches first, then
+// pair the remaining times in order. These labels never change simulator input.
+function gjTripChanges(original, edited, sources) {
+  const free = new Set(original.map((_, i) => i));
+  const rows = edited.map((t, i) => {
+    const same = original.findIndex((v, k) => free.has(k) && t === v);
+    if (same >= 0) free.delete(same);
+    return { t, i, source: same, kind: same >= 0 ? 'keep' : 'add' };
+  });
+  for (const row of rows) {
+    if (row.kind === 'keep') continue;
+    const k = sources ? sources[row.i] : free.values().next().value;
+    if (free.delete(k)) {
+      row.source = k;
+      row.kind = 'move';
+    }
+  }
+  const removed = [...free].map(i => original[i]);
+  const count = (kind) => rows.filter(r => r.kind === kind).length;
+  return { rows, removed, keep: count('keep'), add: count('add'), move: count('move') };
+}
+
+function gjTripSources(rows, next, win, action, value) {
+  const changes = new Map();
+  if (action === 'time') changes.set(value.index, value.minute * 60);
+  if (action === 'shift') for (const i of win.list) changes.set(i, rows[i].t + value * 60);
+  const old = rows
+    .filter(r => action !== 'delete' || value !== r.i)
+    .map(r => ({ ...r, t: changes.get(r.i) ?? r.t }))
+    .sort((a, b) => a.t - b.t);
+  const match = gjTripChanges(old.map(r => r.t), next, action === 'spread' ? null : []);
+  return match.rows.map(r => old[r.source]?.source ?? -1);
+}
+
+// The baseline samples refer to this direction and starting point only.
+// Use actual traversal instants, not a continuous interpolation of demand.
+function gjScheduleSamples(p, index, capacity) {
+  const cap = p.capacity || capacity;
+  return p.departures.map((departure, i) => {
+    const k = i * p.stops.length + index;
+    return { departure, pass: departure + p.offsets[index],
+      load: 100 * p.loads[k] / cap, denied: p.denials[k] };
+  });
+}
+
+
 // A service count is not a fleet size. Concurrent trips are only a lower
 // bound on the vehicles needed, excluding deadheads and layovers.
 function gjPlanSupply(patterns) {
@@ -21150,8 +22207,305 @@ function gjPlanSupply(patterns) {
   return { trips, seconds, km, peak };
 }
 
+// Calculated trip observations and the editable timetable share a minute axis.
+// Pointer moves only paint a preview. Commit once on release via the same
+// validator and undo stack as a typed change.
+function gjPlanTimeline(host, { time, num, act, error }) {
+  const $ = s => host.querySelector(s);
+  const kinds = { keep: '유지', add: '추가', move: '이동' };
+  let data, plot, drag, selected, samples;
+  const resize = new ResizeObserver(layout);
+  function layout() {
+    if (!plot?.isConnected) return;
+    const w = plot.clientWidth;
+    // A single close pair should not hide labels on the rest of the route.
+    for (const selector of ['[data-pin]', '[data-sample]']) {
+      const items = [...plot.querySelectorAll(selector)];
+      const x = items.map(el => parseFloat(el.style.left) * w / 100);
+      items.forEach((el, i) => {
+        const space = Math.min(x[i] - (x[i - 1] ?? -w), (x[i + 1] ?? 2 * w) - x[i]);
+        el.classList.toggle('gt-wide', space >= 66);
+        el.classList.toggle('gt-time-only', space >= 35 && space < 66);
+        el.classList.toggle('gt-dense', space < 30);
+        el.classList.toggle('gt-crowded', space < 13);
+      });
+    }
+  }
+  const minute = t => Math.floor(t / 60);
+  const pct = t => 100 * (minute(t) * 60 - data.from) / (data.to - data.from);
+  const coords = t => Math.min(100, Math.max(0, pct(t)));
+  const label = t => '기점 ' + time(t) +
+    (data.offset == null ? '' : ' → 통과 ' + time(t + data.offset));
+  const visible = t => t >= data.from && t < data.to;
+  const duration = () => (data.to - data.from) / 60;
+  const invalid = (t, i) => {
+    if (t < data.win.start * 60 || t >= data.win.end * 60) return '배차 가능 시간 밖';
+    if (data.q.departures.some((v, k) => v === t && k !== i) && data.q.departures[i] !== t)
+      return '출발 시각 중복';
+    return '';
+  };
+  function metrics(sample) {
+    return '혼잡 ' + num(sample.load) + '% · 실패 ' + sample.denied + '회';
+  }
+  function draw(info) {
+    resize.disconnect();
+    drag = selected = null;
+    data = info;
+    const { p, diff, originalOffset, editedOffset, use, threshold, shortened } = data;
+    samples = data.samples;
+    const points = samples.flatMap((s, i) => {
+      const t = s.departure + data.observedOffset;
+      return visible(t) ? [{ ...s, i, x: coords(t) }] : [];
+    });
+    const path = points.map(s => (s.x * 10) + ',' + (100 - s.load)).join(' ');
+    const max = Math.max(1, ...points.map(s => s.denied));
+    const refusals = points.reduce((sum,s) => sum + s.denied, 0);
+    const steps = Math.min(4, Math.max(1, Math.floor(duration())));
+    const ticks = Array.from({ length: steps + 1 }, (_, j) =>
+      `<span style="left:${100 * j / steps}%">${time(info.from + Math.round(duration() * j / steps) * 60)}</span>`);
+    const current = data.win.list.map(i => diff.rows[i]);
+    const pins = current.map(({i, t, kind, source}) => {
+      const old = kind === 'move' ? ' · ' + time(p.departures[source]) + '에서 이동' : '';
+      const desc = kinds[kind] + ' · ' + label(t) + old +
+        (data.sampleFor({ i }) ? ' · ' + data.basisLabel + ' ' + metrics(data.sampleFor({ i })) : '');
+      const glyph = kind === 'add' ? '+' : kind === 'move' ? '↔' : icon('BusFront', 15);
+      return `<button type="button" class="gt-pin gt-${kind}" data-pin="${i}"
+        aria-label="${desc}" aria-pressed="false" ${shortened ? 'disabled' : ''}
+        style="left:${coords(t + editedOffset)}%"><i>${glyph}<span>${time(t + editedOffset)}</span></i></button>`;
+    });
+    const gone = diff.removed.filter(t => visible(t + originalOffset)).map(t =>
+      `<span class="gt-cross" title="삭제 · 기점 ${time(t)}" style="left:${coords(t + originalOffset)}%">×</span>`);
+    const editable = new Map(current.filter(row => data.sampleFor(row) && data.observedOffset === editedOffset)
+      .map(row => [data.sampleRows[row.i].source, row.i]));
+    const observations = points.map(s => {
+      const title = data.basisLabel + ' · 기점 ' + time(s.departure) + ' → 통과 ' + time(s.pass) + ' · ' + metrics(s);
+      return `<span data-sample="${s.i}" class="gt-observation" ${editable.has(s.i) ? 'data-for="' + editable.get(s.i) + '"' : ''} style="left:${s.x}%">
+        ${s.denied ? `<i class="gt-failure" role="img" aria-label="탑승 실패 ${s.denied}회" style="height:${s.denied * 68 / max}%"><b>${s.denied}</b></i>` : ''}
+        <i role="img" class="gt-point${s.load >= threshold ? ' gt-hot' : ''}" style="bottom:${s.load}%" aria-label="${title}"></i>
+      </span>`;
+    });
+    host.innerHTML = `<div class="gt-header">
+      <strong>${use ? '구간 통과' : '기점 출발'} <span>${time(info.from)}–${time(info.to)}</span></strong>
+      <span class="gt-name">${esc(info.label)}</span>
+      <span class="gt-legend">${data.basisLabel} <b>혼잡도</b><span class="gt-limit-label">혼잡 ${threshold}% 이상</span><em>탑승 실패 ${points.length ? refusals + '회' : '–'}</em></span>
+    </div>
+    <div class="gt-plot" role="group" aria-label="운행편별 ${data.basisLabel} 혼잡도와 탑승 실패, 수정 시간표">
+      <div class="gt-load">
+        <span class="gt-upper">100%</span><span class="gt-lower">0%</span>
+        <i class="gt-limit" style="bottom:${threshold}%"></i>
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="${path}" vector-effect="non-scaling-stroke"/>
+        </svg>
+        ${observations.join('')}
+        ${points.length ? '' : '<small>' + data.basisLabel + (data.observedIndex < 0 ? '에 같은 구간이 없습니다' : '은 이 시간에 진입한 편이 없습니다') + '</small>'}
+      </div>
+      <div class="gt-scale">${ticks.join('')}</div>
+      <div class="gt-track"><span class="gt-axis-label">배차</span>${gone.join('')}${pins.join('')}</div>
+      <div class="gt-guide" hidden><b></b></div>
+    </div>
+    <div class="gt-footer">
+      <div class="gt-info" aria-live="polite"></div>
+      <div class="gt-tools" hidden>
+        <button type="button" data-gt="-1" aria-label="1분 앞당김">−1분</button>
+        <button type="button" data-gt="1" aria-label="1분 늦춤">+1분</button>
+        <button type="button" data-gt="delete">삭제</button>
+        <button type="button" data-gt="close" aria-label="운행편 선택 해제">×</button>
+      </div>
+      <div class="gt-colors"><span>유지</span><span>추가</span><span>이동</span><span>삭제</span></div>
+    </div>`;
+    plot = $('.gt-plot');
+    host.classList.toggle('gt-readonly', shortened);
+    layout();
+    resize.observe(plot);
+    select(null);
+  }
+  function select(i) {
+    selected = i;
+    for (const el of host.querySelectorAll('[data-pin]'))
+      el.setAttribute('aria-pressed', String(+el.dataset.pin === i));
+    $('.gt-tools').hidden = i == null;
+    $('.gt-colors').hidden = i != null;
+    idle();
+    if (i != null && host.closest('.gp-sheet')) {
+      $('.gt-footer').scrollIntoView({ block:'nearest' });
+    }
+  }
+  function idle() {
+    $('.gt-guide').hidden = true;
+    const row = data.diff.rows[selected];
+    const value = $('.gt-info');
+    value.classList.remove('gt-invalid');
+    if (!row) {
+      value.textContent = data.shortened ? '단축편 관리에서 변경하세요.' : '빈 곳을 눌러 추가 · 배차 표시를 끌어 이동';
+      return;
+    }
+    const old = row.kind === 'move' ? ' · 이전 ' + time(data.p.departures[row.source]) : '';
+    const sample = data.sampleFor(row);
+    const actual = sample ? ' · ' + data.basisLabel + ' ' + metrics(sample) : '';
+    value.textContent = kinds[row.kind] + ' · ' + label(row.t) + old + actual;
+  }
+  function preview(t, i, sample) {
+    const guide = $('.gt-guide');
+    const issue = sample ? '' : invalid(t, i);
+    const axisTime = sample ? sample.departure + data.observedOffset : t + data.editedOffset;
+    const x = coords(axisTime);
+    guide.hidden = false;
+    guide.style.left = x + '%';
+    guide.classList.toggle('gt-right', x > 50);
+    guide.classList.toggle('gt-invalid', !!issue);
+    guide.firstChild.textContent = time(axisTime);
+    const [a,b] = data.analysis;
+    const beyond = data.offset != null && !sample && (t + data.offset < a || t + data.offset >= b);
+    const prefix = i == null ? '추가' : data.q.departures[i] === t ? '선택' : '이동';
+    $('.gt-info').classList.toggle('gt-invalid', !!issue || beyond);
+    $('.gt-info').textContent = sample ? time(axisTime) + ' · ' + metrics(sample) :
+      (issue || prefix) + ' · ' + label(t) + (beyond ? ' · 분석 시간 밖' : '');
+  }
+  function cancel() {
+    if (drag) {
+      const { id, pin, left, caption } = drag;
+      if (pin) {
+        pin.classList.remove('gt-moving');
+        pin.style.left = left;
+        pin.querySelector('span').textContent = caption;
+      }
+      drag = null;
+      if (plot.hasPointerCapture(id)) plot.releasePointerCapture(id);
+      plot.classList.remove('gt-drag');
+      idle();
+      return true;
+    }
+    if (selected != null) {
+      select(null);
+      return true;
+    }
+    return false;
+  }
+  function commit(t, i, focus = false) {
+    const issue = invalid(t, i);
+    if (issue) {
+      idle();
+      error(issue + ' · 다른 시각을 선택하세요.');
+      return;
+    }
+    if (i == null) act('insert', t / 60);
+    else if (data.q.departures[i] !== t) act('time', {index:i, minute:t / 60});
+    const k = data.q.departures.indexOf(t);
+    if (k < 0 || !data.win.list.includes(k)) return;
+    select(k);
+    if (focus) $('[data-pin="' + k + '"]')?.focus({preventScroll:true});
+  }
+  function pointerTime(x) {
+    const box = plot.getBoundingClientRect();
+    const m = Math.round((x - box.left) * duration() / box.width);
+    return 60 * (Math.max(0, Math.min(Math.ceil(duration()) - 1, m)) +
+      minute(data.from) - minute(data.editedOffset));
+  }
+  function hit(e) {
+    const pin = e.target.closest('[data-pin]');
+    const obs = e.target.closest('[data-sample]');
+    const sample = obs ? samples[+obs.dataset.sample] : null;
+    const i = pin ? +pin.dataset.pin : obs?.hasAttribute('data-for') ? +obs.dataset.for : null;
+    return { i, sample, t: i == null ? pointerTime(e.clientX) : data.q.departures[i] };
+  }
+  host.addEventListener('pointerdown', e => {
+    if (!plot?.contains(e.target) || drag || !e.isPrimary || e.button !== 0) return;
+    if (data.shortened) {
+      const { sample } = hit(e);
+      if (sample) preview(null, null, sample);
+      return;
+    }
+    const { i, sample, t } = hit(e);
+    const pin = i == null ? null : $('[data-pin="' + i + '"]');
+    drag = { id:e.pointerId, x:e.clientX, y:e.clientY, t, i, sample, moved:false,
+      pin, left:pin?.style.left, caption:pin?.querySelector('span').textContent };
+    plot.setPointerCapture(e.pointerId);
+    preview(t, i, sample);
+  });
+  host.addEventListener('pointermove', e => {
+    if (!plot?.contains(e.target)) return;
+    if (data.shortened) {
+      const { sample } = hit(e);
+      return sample ? preview(null, null, sample) : idle();
+    }
+    if (!drag) {
+      if (e.pointerType !== 'mouse' || selected != null) return;
+      const { t, i, sample } = hit(e);
+      return preview(t, i, sample);
+    }
+    if (e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 4) return;
+    if (drag.i == null) {
+      drag.moved = true; // a swipe on empty space must not create a trip
+      return idle();
+    }
+    drag.moved = true;
+    plot.classList.add('gt-drag');
+    const span = duration() / plot.getBoundingClientRect().width;
+    const m = Math.round(dx * span) + minute(data.q.departures[drag.i]);
+    const lo = minute(data.from) - minute(data.editedOffset);
+    drag.t = 60 * Math.max(lo, Math.min(lo + Math.ceil(duration()) - 1,m));
+    const axis = drag.t + data.editedOffset;
+    drag.pin.classList.add('gt-moving');
+    drag.pin.style.left = coords(axis) + '%';
+    drag.pin.querySelector('span').textContent = time(axis);
+    preview(drag.t, drag.i);
+  });
+  host.addEventListener('pointerup', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    cancel();
+    if (!d.moved && Math.abs(e.clientY - d.y) > 7) return;
+    if (d.i != null) {
+      if (!d.moved) return select(selected === d.i ? null : d.i);
+      return commit(d.t, d.i);
+    }
+    if (d.moved) return;
+    if (d.sample) return preview(d.t, null, d.sample);
+    commit(d.t, null);
+  });
+  for (const type of ['pointercancel','lostpointercapture']) host.addEventListener(type,e=>{
+    if (drag && drag.id === e.pointerId) cancel();
+  });
+  host.addEventListener('pointerout', e => {
+    if (e.pointerType === 'mouse' && !drag && plot?.contains(e.target) && !plot.contains(e.relatedTarget)) idle();
+  });
+  host.addEventListener('keydown', e => {
+    const pin = e.target.closest('[data-pin]');
+    if (!pin || drag || data.shortened) return;
+    const i = +pin.dataset.pin;
+    if (['ArrowLeft','ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      commit(data.q.departures[i] + (e.key === 'ArrowLeft' ? -60 : 60), i, true);
+    }
+  });
+  host.addEventListener('click', e => {
+    const pin = e.target.closest('[data-pin]');
+    if (pin && !e.detail) return select(+pin.dataset.pin);
+    const cmd = e.target.closest('[data-gt]')?.dataset.gt;
+    if (!cmd || selected == null) return;
+    if (cmd === 'close') return select(null);
+    if (cmd === 'delete') return act('delete', selected);
+    commit(data.q.departures[selected] + Number(cmd) * 60, selected);
+  });
+  return { draw, cancel };
+}
+
 function gjPlanTimes(host, api) {
-  const { btn, time, num } = api;
+  const { btn, time, num, timeline } = api;
+  const sources = new WeakMap();
+  const intents = new WeakMap();
+  const chart = gjPlanTimeline(timeline, { time, num, act, error: api.error });
+  const changes = (original, edited, source = edited) =>
+    gjTripChanges(original, edited, sources.get(source));
+  let mobile = false;
+  function place(compact, active) {
+    mobile = compact;
+    if (!active) chart.cancel();
+    const parent = mobile && active ? $('.gp-chart-slot') : api.root;
+    if (parent && parent !== timeline.parentNode) parent.append(timeline);
+  }
   const input = (key, t, label, attr = '') =>
     '<input type="time" data-gpt="' +
     key +
@@ -21169,7 +22523,6 @@ function gjPlanTimes(host, api) {
     win;
   const $ = (q) => host.querySelector(q);
   const value = (key) => $('[data-gpt="' + key + '"]').valueAsNumber / 60000;
-  const indexOf = (p, s) => p.stops.indexOf(s);
   function render(info) {
     const { p, q, index, from, to, rangeBar } = info;
     if (p !== last?.p) {
@@ -21177,38 +22530,67 @@ function gjPlanTimes(host, api) {
       host.scrollTop = 0;
     }
     last = info;
+    const { measured, basisLabel, observedIndex, draftIndex } = info;
     const a = p.stops[index];
-    const j = indexOf(q, a);
+    const j = draftIndex >= 0 ? draftIndex : q.stops === p.stops ? index : q.stops.indexOf(a);
     const offset = j < 0 ? null : q.offsets[j];
-    const use = passage && offset != null && offset > 0;
+    const use = passage && offset != null;
+    const axis = use ? '구간 통과' : '기점 출발';
+    const originalOffset = use ? p.offsets[index] : 0;
+    const editedOffset = use ? offset : 0;
     const deps = q.departures;
     win = gjDepartureWindow(deps, from, to, use ? offset : 0);
     const before = gjDepartureWindow(p.departures, from, to, use ? p.offsets[index] : 0);
     const count = win.list.length;
     const active = new Set(win.list);
-    const removed = p.departures.filter((t) => !deps.includes(t));
-    const add = deps.filter((t) => !p.departures.includes(t));
+    const diff = changes(p.departures, deps, info.source);
+    const { removed } = diff;
+    const samples = observedIndex < 0 ? [] : gjScheduleSamples(measured, observedIndex, info.capacity);
+    const observedOffset = use && observedIndex >= 0 ? measured.offsets[observedIndex] : 0;
+    const underway = use && observedIndex >= 0 && !info.split
+      ? measured.departures.filter(t => t + observedOffset < from && t + measured.offsets[observedIndex + 1] > from).length
+      : 0;
+    // Associate a measured load only with the same scheduled departure.
+    // An added trip may already have a result from a preceding calculation.
+    const sampleRows = gjTripChanges(samples.map(s => s.departure), deps, []).rows;
+    const sampleFor = row => samples[sampleRows[row.i].source];
+    const observed = (row) => {
+      const s = sampleFor(row);
+      if (!s) return '';
+      const failure = s.denied ? '<strong>탑승 실패 ' + s.denied + '회</strong>' : '탑승 실패 0회';
+      return '<small class="gp-trip-load">' + basisLabel + ' ' + time(s.pass) + ' 통과 · 혼잡도 ' +
+        num(s.load) + '% · ' + failure + '</small>';
+    };
+    last.diff = diff;
+    last.offset = offset;
+    last.use = use;
     const selected = win.list.map((i) => deps[i]);
     const gaps = selected.slice(1).map((t, i) => (t - selected[i]) / 60);
     const typical = gaps.length ? num((selected.at(-1) - selected[0]) / 60 / gaps.length) + '분' : '–';
     const dis = !count ? 'disabled' : '';
     const invalid = win.end <= win.start;
-    const bars = Array.from({ length: 19 }, (_, i) => {
+    const suggestion = invalid || info.shortened ? null : nextPlus(deps);
+    const pairs = (t) => '기점 ' + time(t) + (offset == null ? '' : ' → 통과 ' + time(t + offset));
+    const dayEnd = Math.max(86400, Math.min(info.end, Math.max(
+      p.departures.at(-1) + originalOffset, deps.at(-1) + editedOffset) + 1));
+    const bars = Array.from({ length: Math.ceil(dayEnd / 3600) - 5 }, (_, i) => {
       const t = (i + 5) * 3600;
-      const amount = (arr) => arr.filter((v) => v >= t && v < t + 3600).length;
-      return { t, original: amount(p.departures), now: amount(deps) };
+      const amount = (arr, dt) => arr.filter((v) => v + dt >= t && v + dt < t + 3600).length;
+      return { t, original: amount(p.departures, originalOffset), now: amount(deps, editedOffset) };
     });
     const max = Math.max(1, ...bars.map((b) => Math.max(b.now, b.original)));
     const pos = host.scrollTop;
     const hour = (t) => Math.floor(t / 3600);
     host.innerHTML = `<div class="gp-time-card">
       <div class="gp-row"><b>배차 조정 시간${info.split ? ' · 별도' : ''}</b><div class="gp-mode">
-        ${btn('atLink', '구간 통과', 'aria-pressed="' + use + '" ' + (offset ? '' : 'disabled'))}
+        ${btn('atLink', '구간 통과', 'aria-pressed="' + use + '" ' + (offset != null ? '' : 'disabled'))}
         ${btn('atOrigin', '기점 출발', 'aria-pressed="' + !use + '"')}</div></div>
       ${rangeBar}
       <div class="gp-hint">${use ? '선택 구간까지 약 ' + Math.round(offset / 60) + '분 · ' : ''}
         ${invalid ? '해당하는 기점 출발 시간이 없습니다.' : '기점 출발 <b>' + time(win.start * 60) + '–' + time(win.end * 60) + '</b> · 종료 시각 제외'}</div>
       ${offset == null ? '<p class="gp-alert">선택한 출발 승강장이 정차 대상에서 빠져 기점 시각으로 표시합니다.</p>' : ''}
+      <div class="gp-chart-slot"></div>
+      ${underway ? `<p class="gp-hint ge-underway">${basisLabel}에서 ${time(from)} 전에 진입해 구간을 지나던 ${underway}편은 비교표의 통과 편수에 포함됩니다. 그래프는 진입 시각 기준입니다.</p>` : ''}
       <div class="gp-counters">
         <div><small>최초 → 수정</small><b>${before.list.length} → ${count}편</b></div>
         <div><small>평균 간격</small><b>${typical}</b></div>
@@ -21216,12 +22598,17 @@ function gjPlanTimes(host, api) {
       </div>
       <div class="gp-row gp-step">
        ${btn('minus', icon('Minus', 15) + '1편 감차', dis + ' title="간격이 짧은 곳부터 한 편 제거"')}
-       ${btn('plus', icon('Plus', 15) + '1편 증차', (invalid ? 'disabled' : '') + ' title="간격이 긴 곳에 새 출발편 추가"')}
+       ${btn('plus', icon('Plus', 15) + '1편 증차', (suggestion == null ? 'disabled' : '') + ' title="기존 출발 시각을 유지하고 긴 간격에 한 편 추가"')}
       </div>
+      <div class="gp-suggest">${suggestion == null ? '선택 시간에 추가할 수 있는 편이 없습니다.' :
+        '<b>기존 시각 유지 · 다음 증차</b> ' + pairs(suggestion) + outside(suggestion)}</div>
+      <div class="gp-bulk"><b>전체 시각 재배치</b>
       <div class="gp-row gp-distribute"><label>총 <input type="number" data-gpt="count" min="1" max="${Math.max(1, win.end - win.start)}" aria-label="균등 배치할 편수" value="${Math.max(1, count)}"> 편으로</label>${btn('spread', '균등 재배치', invalid ? 'disabled' : '')}</div>
+      <div class="gp-spread-hint gp-hint"></div>
       <div class="gp-row gp-distribute"><label>선택한 ${count}편을 <input type="number" data-gpt="shift" min="1" max="180" value="${shift}" aria-label="일괄 이동할 분"> 분</label>${btn('earlier', '앞당김', dis)}${btn('later', '늦춤', dis)}</div>
+      </div>
     </div>
-    <div class="gp-row gp-small-head"><b>시간별 출발 편수</b><span class="gp-hint"><i></i>기존 <i></i>수정 · 기점 기준</span></div>
+    <div class="gp-row gp-small-head"><b>시간별 ${axis} 편수</b><span class="gp-hint"><i></i>최초 <i></i>수정</span></div>
     <div class="gp-bars">${bars
       .map(({ t, original, now }) =>
         btn(
@@ -21237,14 +22624,14 @@ function gjPlanTimes(host, api) {
             hour(t) +
             '" title="' +
             hour(t) +
-            '시 · 기존 ' +
+            '시 ' + axis + ' · 최초 ' +
             original +
             '편 → 수정 ' +
             now +
             '편" aria-label="' +
             hour(t) +
-            '시 출발 편집" aria-pressed="' +
-            (t + 3600 > win.start * 60 && t < win.end * 60) +
+            '시 ' + axis + ' 편집" aria-pressed="' +
+            (t + 3600 > from && t < to) +
             '"',
         ),
       )
@@ -21252,22 +22639,26 @@ function gjPlanTimes(host, api) {
     <div class="gp-row gp-small-head"><b>운행시간표</b>
       <div class="gp-mode">${btn('picked', '선택 ' + count + '편', 'aria-pressed="' + !whole + '"')}${btn('whole', '하루 ' + deps.length + '편', 'aria-pressed="' + whole + '"')}</div>
     </div>
-    <div class="gp-add">${input('custom', Math.min(86340, Math.max(18000, win.start * 60)), '추가할 기점 출발 시각')}${btn('insert', '직접 추가')}<span>추가 ${add.length} · 삭제 ${removed.length}편</span></div>
-    <div class="gp-trip gp-col"><span>기점 출발</span><span>구간 진입</span><span>종점 도착</span><span></span></div>
+    <div class="gp-add">${input('custom', Math.min(86340, Math.max(18000, win.start * 60)), '추가할 기점 출발 시각')}${btn('insert', '직접 추가')}<span>기점 출발 기준</span></div>
+    <div class="gt-diff" aria-label="하루 전체 변경 내역">최초 대비
+      <span>유지 ${diff.keep}</span><span>추가 ${diff.add}</span><span>이동 ${diff.move}</span><span>삭제 ${removed.length}</span></div>
+    <div class="gp-trip gp-col"><span>기점 출발</span><span>구간 통과</span><span>종점 도착</span><span></span></div>
     ${deps
       .map((t, i) =>
         !whole && !active.has(i)
           ? ''
-          : `<div class="gp-trip${add.includes(t) ? ' gp-new' : ''}" data-trip="${i}">
+          : `<div class="gp-trip${diff.rows[i].kind === 'add' ? ' gp-new' : diff.rows[i].kind === 'move' ? ' gp-moved' : ''}" data-trip="${i}">
       ${input('time', t, time(t) + ' 출발 시각 변경', 'data-i="' + i + '"')}<span>${offset == null ? '–' : time(t + offset)}</span><span>${time(t + q.offsets.at(-1))}</span>
-      ${btn('delete', icon('Trash2', 14), 'data-i="' + i + '" aria-label="' + time(t) + '편 삭제"')}</div>`,
+      ${btn('delete', icon('Trash2', 14), 'data-i="' + i + '" aria-label="' + time(t) + '편 삭제"')}
+      ${diff.rows[i].kind === 'move' ? '<small>이동 · 기점 ' + time(p.departures[diff.rows[i].source]) + ' → ' + time(t) + '</small>' :
+        diff.rows[i].kind === 'add' ? '<small>추가 · ' + pairs(t) + '</small>' : ''}${observed(diff.rows[i])}</div>`,
       )
       .join('')}
     ${!whole && !count ? '<p class="gp-hint">이 시간대에 해당하는 출발편이 없습니다.</p>' : ''}
-    ${removed.length ? '<p class="gp-hint">제거한 출발 시각　' + removed.map((x) => time(x)).join(' · ') + '</p>' : ''}
+    ${removed.length ? '<p class="gp-removed">삭제 · 기점 출발　' + removed.map((x) => time(x)).join(' · ') + '</p>' : ''}
     <p class="gp-hint">기점 시각을 바꾸면 통과·도착 시각도 함께 이동합니다. 균등 재배치는 선택 시간을 편수만큼 나누고, 각 구간의 가운데에 한 편씩 배치합니다.</p>`;
     if (info.shortened) {
-      for (const el of host.querySelectorAll('.gp-distribute,.gp-step,.gp-add')) el.remove();
+      for (const el of host.querySelectorAll('.gp-bulk,.gp-step,.gp-suggest,.gp-add')) el.remove();
       for (const el of host.querySelectorAll('.gp-trip input,.gp-trip button')) el.disabled = true;
       $('.gp-counters').insertAdjacentHTML(
         'afterend',
@@ -21276,35 +22667,66 @@ function gjPlanTimes(host, api) {
           '</p>',
       );
     }
+    place(mobile, true);
+    chart.draw({ ...info, samples, sampleRows, sampleFor, diff, win, use, offset, originalOffset, observedOffset, editedOffset,
+      label: info.segmentLabel });
+    updateSpread();
     host.scrollTop = pos;
   }
+  function nextPlus(deps) {
+    try {
+      return gjAdjustTrips(deps, win, 'plus').find(t => !deps.includes(t));
+    } catch {
+      return null;
+    }
+  }
+  function outside(t) {
+    const { offset, analysis: [a,b] } = last;
+    return offset != null && (t + offset < a || t + offset >= b) ? ' <em>분석 시간 밖</em>' : '';
+  }
+  function updateSpread() {
+    const hint = $('.gp-spread-hint');
+    if (!hint) return;
+    const value = +$('[data-gpt=count]').value;
+    const deps = last.q.departures;
+    const button = $('[data-gp=spread]');
+    try {
+      const next = gjAdjustTrips(deps, win, 'spread', value);
+      const change = gjTripChanges(deps, next);
+      const counts = ['유지 ' + (win.list.length - change.move - change.removed.length),
+        '이동 ' + change.move, '추가 ' + change.add, '삭제 ' + change.removed.length];
+      hint.textContent = '재배치 시 ' + counts.join(' · ');
+      button.disabled = false;
+    } catch (e) {
+      hint.textContent = e.message;
+      button.disabled = true;
+    }
+  }
+  host.addEventListener('input', (event) => {
+    if (event.target.dataset.gpt === 'count') updateSpread();
+  });
   function act(action, val) {
+    if (last.shortened) return;
     try {
       const next = gjAdjustTrips(last.q.departures, win, action, val);
       const prev = last.q.departures;
-      const extra = next.filter((t) => !prev.includes(t)),
-        minus = prev.filter((t) => !next.includes(t));
-      const detail = [
-        extra.length
-          ? extra
-              .slice(0, 3)
-              .map((x) => time(x))
-              .join(' · ') +
-            (extra.length > 3 ? ' 외 ' + (extra.length - 3) + '편' : '') +
-            ' 추가'
-          : '',
-        minus.length
-          ? minus
-              .slice(0, 3)
-              .map((x) => time(x))
-              .join(' · ') +
-            (minus.length > 3 ? ' 외 ' + (minus.length - 3) + '편' : '') +
-            ' 삭제'
-          : '',
-      ]
-        .filter(Boolean)
-        .join(' / ');
-      api.change(next, detail || '시간표를 확인했습니다.');
+      const extra = next.find(t => !prev.includes(t));
+      const trace = gjTripSources(last.diff.rows, next, win, action, val);
+      sources.set(next, trace);
+      intents.set(next, { from: last.from, to: last.to, origin: !last.use,
+        offset: last.use ? last.offset : 0, action, value: val });
+      const effect = gjTripChanges(prev, next);
+      const detail = ['이동 ' + effect.move + '편', '추가 ' + effect.add + '편',
+        '삭제 ' + effect.removed.length + '편'].join(' · ');
+      const at = action === 'time' ? val.minute * 60 : extra;
+      const msg = at != null && ['time', 'plus', 'insert'].includes(action)
+        ? (action === 'time' ? '이동' : '추가') + ' · 기점 ' + time(at) +
+          (last.offset == null ? '' : ' → 통과 ' + time(at + last.offset)) +
+          (outside(at) ? ' · 분석 시간 밖' : '')
+        : action === 'delete' || action === 'minus'
+          ? '삭제 · 기점 ' + time(effect.removed[0])
+          : detail;
+      api.change(next, msg || '시간표를 확인했습니다.');
     } catch (e) {
       render(last);
       api.error(e.message);
@@ -21330,9 +22752,12 @@ function gjPlanTimes(host, api) {
       return act('shift', amount * (cmd === 'earlier' ? -1 : 1));
     }
     if (cmd === 'hour') {
-      passage = false;
       whole = false;
-      return api.range(+b.dataset.hour * 3600, (+b.dataset.hour + 1) * 3600);
+      api.range(+b.dataset.hour * 3600, Math.min(last.end, (+b.dataset.hour + 1) * 3600));
+      // The hour bars sit below the graph on phones. Bring the new interval into view.
+      if (mobile) host.closest('.gp-sheet').querySelector('.gp-select').scrollIntoView({ block: 'start' });
+      else host.scrollTop = 0;
+      return;
     }
     if (cmd === 'picked' || cmd === 'whole') whole = cmd === 'whole';
     else if (cmd === 'atLink' || cmd === 'atOrigin') passage = cmd === 'atLink';
@@ -21344,7 +22769,12 @@ function gjPlanTimes(host, api) {
     get origin() {
       return !passage;
     },
-    reset(origin = false) {
+    place,
+    changes,
+    intent: deps => intents.get(deps),
+    record: (deps, meta) => intents.set(deps, meta),
+    cancel: chart.cancel,
+    reset(origin = !passage) {
       passage = !origin;
       whole = false;
       last = null;
@@ -21534,10 +22964,12 @@ function gjPlanMap(pack, lookup) {
     chosen = [],
     footprint = [],
     hits = [];
-  function set({ pattern: p, focus, averages, changes = [], preview, edit }) {
+  function set({ pattern: p, focus, stretch, averages, changes = [], preview, edit }) {
     handles.set(edit);
     const prefix = p.routeId + ':' + p.dir + ':';
     const ids = p.stops;
+    const pathIds = new Set(stretch?.legs.map(leg => leg.id));
+    const anchors = stretch && [stretch.stops[0], stretch.stops.at(-1)];
     const active = changes.filter(
       (change) => !preview || change.to <= preview.from || change.from >= preview.to,
     );
@@ -21551,7 +22983,7 @@ function gjPlanMap(pack, lookup) {
       if (!coords) return;
       const id = prefix + key;
       const avg = averages.get(id);
-      const select = !via && focus === id;
+      const select = !via && (stretch ? pathIds.has(id) : focus === id);
       if (select) chosen.push(...coords);
       const change = !via && active.find((t) => t.from <= i && t.to > i && t.via.length);
       const tint = via ? '#4455cd' : change ? '#9c9fae' : heat(avg);
@@ -21581,7 +23013,8 @@ function gjPlanMap(pack, lookup) {
     }
     ids.forEach((id, i) => {
       const skip = active.some((t) => i > t.from && i < t.to);
-      const selected = focus?.split(':').at(-1).split('>').includes(id);
+      const selected = anchors ? anchors.includes(id) || (pathIds.has(focus) &&
+        focus.split(':').at(-1).split('>').includes(id)) : focus?.split(':').at(-1).split('>').includes(id);
       const edge = !i || i === ids.length - 1;
       dots.push({ id, skip, selected, editing: !!edit, at: i, index: Math.min(i, ids.length - 2), edge });
     });
@@ -24814,6 +26247,7 @@ function gjHistoryStore(pack, original, storageKey, summary, baselineImpact) {
     return {
       id: row.id,
       name: title(row.name),
+      ...(row.automatic === true ? { automatic: true } : {}),
       draft,
       point: location(row.point, draft, end),
       parentId: computed(row.parentId) ? row.parentId : 'base',
@@ -24823,14 +26257,14 @@ function gjHistoryStore(pack, original, storageKey, summary, baselineImpact) {
       ...(baselineImpact ? { impact: row.summary ? audit(row.impact) : null } : {}),
     };
   }
-  function add({ name, draft, point, parentId, summary, impact, result }) {
+  function add({ name, automatic, draft, point, parentId, summary, impact, result }) {
     const created = Date.now();
     let id;
     do {
       id = 'p' + created.toString(36) + '-' + (++serial).toString(36);
     } while (rows.has(id));
     if (!computed(parentId)) parentId = get(parentId)?.parentId;
-    const entry = checked({ id, created, name, draft, point, parentId, summary, impact });
+    const entry = checked({ id, created, name, automatic, draft, point, parentId, summary, impact });
     if (entry.summary && result && point?.link && entry.point?.link === point.link) {
       const segment = segmentPair([segmentStats(original, entry.point), segmentStats(result, entry.point)]);
       if (segment) entry.segment = segment;
@@ -24929,6 +26363,7 @@ function gjHistoryStore(pack, original, storageKey, summary, baselineImpact) {
       if (!rows.has(id)) throw Error('이 운행안의 이름은 변경할 수 없습니다.');
       const row = rows.get(id);
       row.name = title(name);
+      delete row.automatic;
       persist();
       return row;
     },
@@ -24977,7 +26412,7 @@ const gjHistoryCSV = (() => {
     }
     return { filename, rows };
   }
-  function compare(entries, baseId, report, evaluationBase = null) {
+  function compare(entries, baseId, report, evaluationBase = null, local = null) {
     const base = entries.find((e) => e.id === baseId) || evaluationBase;
     if (!base || entries.some((e) => !e.summary)) throw Error('계산된 비교 기준과 운행안을 선택하세요.');
     const others = entries.filter((e) => e !== base);
@@ -25008,6 +26443,27 @@ const gjHistoryCSV = (() => {
     meta('정원', (s) => s.capacity, '명');
     meta('수요 생성 시드', (s) => s.seed);
     meta('혼잡 기준', (s) => s.threshold, '%');
+    if (local) {
+      meta('선택 노선과 시간', () => local.title);
+      meta(local.changed ? '공통 경로' : '분석 구간', () => local.label);
+      const byId = new Map(local.rows.map(({ entry, stats }) => [entry.id, stats]));
+      meta('구간 집계 상태', (_, e) => {
+        const x = byId.get(e.id);
+        return !x ? '구간 기록 필요' : !x.matched ? '경로 변경' : !x.trips ? '운행 없음' : '집계 완료';
+      });
+      for (const [key, label, unit] of [
+        ['avg', '평균 혼잡도', '%'], ['peak', '최고 혼잡도', '%'], ['full', '만차 편수', '편'],
+        ['trips', '통과 편수', '편'], ['denied', local.direction ? '방향 탑승 실패' : '출발 승강장 탑승 실패', '회'],
+        ['lineDenied', '노선 전체 탑승 실패', '회'],
+      ]) {
+        const values = all.map(e => {
+          const s = byId.get(e.id);
+          return s && (s.matched || key === 'lineDenied') ? s[key] : null;
+        });
+        rows.push(['선택 시간', label, unit, ...values, unit === '%' ? '%p' : unit,
+          ...values.slice(1).map(v => v == null || values[0] == null ? null : v - values[0])]);
+      }
+    }
     for (const { key, group, label, unit } of gjHistoryMetrics) {
       const ref = base.summary[key];
       rows.push([
@@ -25291,7 +26747,7 @@ function gjHistoryDialog(root, api) {
     n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const dayName = { weekday: '평일', saturday: '토요일', sunday: '일요일' };
   let store, target, policy, selected, busy, manage, view, exportId, mobile, cancelled;
-  let exportTarget;
+  let exportTarget, local;
   const current = () => store.get(target);
   const refId = () => api.resolve(policy, target);
   const lock = (id) => id === 'base' || api.active().includes(id);
@@ -25408,6 +26864,53 @@ function gjHistoryDialog(root, api) {
       .join('');
     return `<table aria-label="운행안 하루 지표 비교"><thead><tr><th scope="col">광주 전체 · 하루</th>${head}</tr></thead><tbody>${rows}</tbody></table>`;
   }
+  function serviceGrid(data) {
+    const { rows, title, label, changed } = data;
+    const missing = rows.filter(r => !r.stats);
+    const reference = rows[0].stats;
+    const fields = [
+      ['avg', '평균 혼잡도', '%', 1],
+      ['full', '만차 / 통과', '편', 0],
+      ['denied', '탑승 실패', '회', 0],
+      ['lineDenied', '노선 실패', '회', 0],
+      ['fleet', '하루 차량', '대', 0],
+    ];
+    const cell = (stats, isRef, [key, label, unit, digits]) => {
+      const x = reference?.[key], y = stats?.[key];
+      const d = x != null && y != null ? y - x : null;
+      const change = !isRef && d != null && Math.abs(d) >= (digits ? 0.05 : 1);
+      const diff = change ? (d > 0 ? '+' : '−') + num(Math.abs(d), digits) + (digits ? '%p' : unit)
+        : isRef || d == null ? '' : '동일';
+      const value = y == null ? '–' : key === 'full' ? y + ' / ' + stats.trips : num(y, digits) + unit;
+      return `<div data-field="${key}" data-value="${y ?? ''}"><small>${label}</small><b>${value}</b>
+        <em class="${change ? d > 0 ? 'gh-bad' : 'gh-good' : ''}">${key === 'full' && diff ? '만차 ' : ''}${diff}</em></div>`;
+    };
+    const plans = rows.map(({entry, stats}, i) => {
+      const tag = !i ? '기준' : entry.id === target ? '대상' : '비교';
+      const state = !stats ? '구간 기록 필요' : !stats.matched ? '경로 변경' : !stats.trips ? '운행 없음' : '';
+      const targetable = i && entry.id !== 'base' && !changed && stats?.matched && reference?.matched;
+      const name = `<span>${tag}</span>${esc(entry.name)}`;
+      return `<div class="ge-plan ${!i ? 'ge-ref' : entry.id === target ? 'ge-target' : ''}" data-plan="${esc(entry.id)}">
+        <div class="ge-key">
+          ${targetable ? button('focus', name + icon('ChevronRight', 13),
+            'data-plan="' + esc(entry.id) + '" title="이 구간에서 상세 비교"') : `<b>${name}</b>`}
+          ${state ? `<small>${state}</small>` : ''}
+        </div>
+        ${fields.map(field => cell(stats, !i, field)).join('')}
+      </div>`;
+    }).join('');
+    return `<section class="ge-set" aria-label="선택 시간대 운행안 비교">
+      <div class="ge-title"><strong>${esc(title)}</strong> <b>${esc(label)}</b>
+      ${missing.length ? button('segments', '구간 기록 불러오기 · ' + missing.length + '개') : ''}</div>
+      <div class="ge-columns"><b>운행안</b>${fields.map(f => '<span>' + f[1] + '</span>').join('')}</div>
+      ${plans}
+      <p>${changed ? '동일 출발지 운행편의 공통 경로입니다. ' : ''}만차 편수 / 통과 편수 · 탑승 실패는 ${data.direction ? '선택 방향' : '구간 출발 승강장'}, 노선 실패는 양방향 합계입니다. 차량은 광주 전체 하루 필요 대수입니다.</p>
+    </section>`;
+  }
+  function keepSelection() {
+    return local?.inEditor && !local.changed && ['all', '선택 구간'].includes(view) &&
+      local.rows[0].stats?.matched && local.rows.find(r => r.entry.id === target)?.stats?.matched;
+  }
   function render(msg = '', error = false) {
     const pos = ['.gh-list', '.gh-grid', '.gr-evaluation'].map((s) => [
       $(s)?.scrollTop || 0,
@@ -25424,6 +26927,7 @@ function gjHistoryDialog(root, api) {
       segmentLabel: e.segment && store.segmentLabel(e.point),
     });
     const enriched = rows.map(withFleet);
+    local = evaluate ? null : api.segments(enriched);
     const report = rating.prepare(
       enriched,
       enriched.find((e) => e.id === 'base') || withFleet(store.get('base')),
@@ -25431,15 +26935,16 @@ function gjHistoryDialog(root, api) {
     );
     const brief =
       report.winners.length === 1
-        ? '최초안 대비 추천 · ' + report.winners[0].name
+        ? '하루 종합 추천 · ' + report.winners[0].name
         : report.winners.length
           ? '공동 추천 ' + report.winners.length + '개'
           : '';
     const opts = (es, id) => es.map((e) => option(e.id, e.name, id)).join('');
     const { day, capacity, generated } = base.summary;
-    const groups = [...new Set(metrics(rows).map((m) => m.group))];
+    const groups = ['선택 구간', ...new Set(metrics(rows).map((m) => m.group))];
     if (view !== 'all' && !groups.includes(view)) view = 'all';
     const canCompare = target !== 'base' && target !== refId();
+    const detailTitle = keepSelection() ? '선택 구간 상세 비교' : '상세 비교';
     const mode =
       policy === 'previous' ? '편집을 시작한 안' : policy === 'base' ? '최초 기준안' : '직접 지정';
     const fallback = policy !== 'previous' && policy === target && target !== 'base';
@@ -25474,13 +26979,13 @@ function gjHistoryDialog(root, api) {
               : `<div class="gh-tools">
             <label>비교 기준<select data-gh="reference">${option('base', '최초 기준안', policy) + option('previous', '직전 운행안', policy)}${variants.length ? '<optgroup label="직접 지정">' + opts(variants, policy) + '</optgroup>' : ''}</select></label>
             <label>분석 대상<select data-gh="target" ${variants.length ? '' : 'disabled'}>${variants.length ? (target === 'base' ? option('base', '분석 대상 선택', 'base') : '') + opts(variants, target) : option('base', '계산한 안 없음', 'base')}</select></label>
-            ${button('detail', '상세 비교 ' + icon('ChevronRight', 14), 'class="gh-primary" ' + (canCompare ? '' : 'disabled'))}
+            ${button('detail', detailTitle + ' ' + icon('ChevronRight', 14), 'class="gh-primary" ' + (canCompare ? '' : 'disabled'))}
           </div>
           <div class="gh-sub">${canCompare ? '<b>' + (fallback ? '같은 안을 선택해 최초 기준안 적용' : mode) + '</b>' : ''}<span title="${helper}">${helper}</span></div>
           <div class="gh-line gh-filter"><select aria-label="지표 그룹" data-gh="group">${option('all', '전체 지표', view) + groups.map((g) => option(g, g, view)).join('')}</select>
            <small>기준 대비　<span class="gh-good">개선</span>　<span class="gh-bad">악화</span></small>
            ${button('csv', icon('Download', 14) + ' 비교표 CSV')}</div>
-          <div class="gh-grid" tabindex="0">${table(rows)}</div>
+          <div class="gh-grid" tabindex="0">${view === 'all' || view === '선택 구간' ? serviceGrid(local) : ''}${view === '선택 구간' ? '' : table(rows)}</div>
           <div class="gh-line gh-export"><label><span></span><select aria-label="운행 기록 대상" data-gh="exportId">${opts(rows, exportId)}</select></label>
           ${button('runs', icon('Download', 14) + '<span></span> 운행 기록 CSV')}</div>`
           }
@@ -25506,7 +27011,7 @@ function gjHistoryDialog(root, api) {
   function close(cancel = false) {
     dialog.close();
     dialog.replaceChildren();
-    store = null;
+    store = local = null;
     api.close(cancel);
   }
   async function action(cmd, id, resume = false) {
@@ -25572,10 +27077,16 @@ function gjHistoryDialog(root, api) {
           evaluate ? 'base' : refId(),
           rating.report,
           evaluate ? rating.original : null,
+          local,
         );
         return note((evaluate ? '평가표' : '비교표') + '를 내보냈습니다. ' + out.filename);
       }
-      if (cmd === 'runs' || cmd === 'detail' || cmd === 'audit') {
+      if (cmd === 'detail' && !resume && !evaluate && keepSelection()) {
+        cmd = 'focus';
+        id = target;
+      }
+      const batch = cmd === 'audit' || cmd === 'segments';
+      if (cmd === 'runs' || cmd === 'detail' || cmd === 'focus' || batch) {
         note();
         busy = true;
         cancelled = false;
@@ -25588,23 +27099,24 @@ function gjHistoryDialog(root, api) {
           bar.querySelector('button').hidden = !canStop;
         };
         try {
-          if (cmd === 'audit') {
-            const items = rating.report.missing;
+          if (batch) {
+            const items = cmd === 'segments' ? local.rows.filter(r => !r.stats).map(r => r.entry) : rating.report.missing;
             for (const [i, item] of items.entries()) {
               if (cancelled) break;
               await api.perform(cmd, item.id, 'base', (message, pct) =>
                 progress(i + 1 + '/' + items.length + ' · ' + message, (i * 100 + pct) / items.length),
               );
             }
-            return render(cancelled ? '계산을 중지했습니다.' : '통행 변화 집계를 보완했습니다.');
+            return render(cancelled ? '계산을 중지했습니다.' :
+              cmd === 'segments' ? '선택 시간과 구간에 맞춰 집계했습니다.' : '통행 변화 집계를 보완했습니다.');
           }
-          const chosen = cmd === 'runs' ? exportId : evaluate ? id : target;
+          const chosen = cmd === 'runs' ? exportId : evaluate || cmd === 'focus' ? id : target;
           const output = await api.perform(cmd, chosen, evaluate ? 'base' : refId(), progress, resume);
           if (cancelled) return note('계산을 중지했습니다.');
-          if (cmd === 'detail') return close();
+          if (cmd === 'detail' || cmd === 'focus') return close();
           note(num(output.rows) + '행을 내보냈습니다. ' + output.filename);
         } catch (error) {
-          if (cmd === 'audit') return render(cancelled ? '계산을 중지했습니다.' : error.message, true);
+          if (batch) return render(cancelled ? '계산을 중지했습니다.' : error.message, true);
           throw error;
         } finally {
           busy = false;
@@ -25618,7 +27130,7 @@ function gjHistoryDialog(root, api) {
   }
   dialog.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-gh]');
-    if (b) action(b.dataset.gh, b.closest('article')?.dataset.id);
+    if (b) action(b.dataset.gh, b.dataset.plan || b.closest('article')?.dataset.id);
   });
   dialog.addEventListener('change', (e) => {
     if (busy) return;
@@ -25687,7 +27199,7 @@ function gjHistoryDialog(root, api) {
       sync();
       render();
       dialog.showModal();
-      if (resume) action('detail', target, true);
+      if (resume) action(request.focus ? 'focus' : 'detail', target, !request.focus);
       else if (request) note('선택한 운행안을 불러올 수 없습니다. 저장 이력을 확인하세요.', true);
     },
   };
@@ -26603,6 +28115,16 @@ function gjPlanBoard(root, lookup, api) {
     const dest = arrivalBands();
     const out = model.edit(draft, { n: source, bands, action, value, target, targetBands: dest });
     if (JSON.stringify(out) === JSON.stringify(draft)) return note('시간표가 이미 같습니다.');
+    // Carry the origin-time bands with the actual schedule, including board undo.
+    const record = (key, selected, op) => {
+      const deps = out[key]?.departures;
+      if (!deps) return;
+      const slot = model.bands[selected[0]];
+      api.recordTimes(deps, { from: slot.from, to: slot.to, action: op, value,
+        bands: selected.map(label), origin: true, offset: 0 });
+    };
+    record(source, bands, action);
+    if (action === 'transfer' && source !== target) record(target, dest, 'plus');
     undo.push(draft);
     if (undo.length > 60) undo.shift();
     redo = [];
@@ -26848,7 +28370,10 @@ function gjPlanEditor(root, map, lookup, api) {
   panel.setAttribute('aria-label', '광주 운행안 편집 및 비교');
   panel.hidden = badge.hidden = true;
   badge.className = 'gp-badge';
-  root.append(panel);
+  const timeline = document.createElement('section');
+  timeline.className = 'gt-editor';
+  timeline.setAttribute('aria-label', '혼잡도와 운행편 편집');
+  root.append(panel, timeline);
   root.querySelector('.gj-map').append(badge);
   panel.innerHTML = `<div class="gp-sheet">
     <div class="gp-top"></div><div class="gp-times"></div><div class="gp-path"></div>
@@ -26873,6 +28398,8 @@ function gjPlanEditor(root, map, lookup, api) {
     root.classList.toggle('gp-mapless', hasSheet && !mapShown);
     const footer = $('.gp-fixed');
     const mobile = compact.matches && hasSheet;
+    root.classList.toggle('gp-timing', editing && mode === 'times');
+    times.place(mobile, editing && mode === 'times');
     const body = $('.gp-bottom');
     const options = $('.gp-options');
     if (options) {
@@ -26892,6 +28419,10 @@ function gjPlanEditor(root, map, lookup, api) {
     if (!active) return;
     sheetLayout();
     map.resize();
+    if (mode === 'path') pathView?.position();
+  });
+  window.addEventListener('resize', () => {
+    if (active && mode === 'path') pathView?.position(false);
   });
   panel.addEventListener(
     'toggle',
@@ -26916,7 +28447,8 @@ function gjPlanEditor(root, map, lookup, api) {
     route(p.routeId).includes('순환') || p.stops[0] === p.stops.at(-1) ? '순환' : p.dir ? '하행' : '상행';
   const edits = () => Object.keys(draft);
   const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
-  const clean = () => after && same(draft, computed);
+  const clean = () => after && parentId === shownId && same(draft, computed);
+  const atParent = () => parentId !== 'base' && same(history.get(parentId)?.draft, draft);
   let before,
     after,
     pack,
@@ -26938,6 +28470,7 @@ function gjPlanEditor(root, map, lookup, api) {
     viewPos,
     worker,
     active = false;
+  let comparedStretch = null, focusedLeg = null;
   let preview = null,
     storageKey,
     bad = false,
@@ -26948,6 +28481,10 @@ function gjPlanEditor(root, map, lookup, api) {
     impact = null;
   const exploring = () => mode === 'compare' && analysis !== 'summary';
   const base = () => before.patterns[n];
+  const mapControl = () => btn('map', mapShown ? '지도 접기' : '지도 보기', 'aria-expanded="' + mapShown + '"');
+  function pathScope(p, count) {
+    return labelDay[before.day] + ' ' + route(p.routeId) + ' ' + pickDir(p) + ' · 하루 ' + num(count) + '편';
+  }
   // The editor always addresses original stop indices. The comparison may
   // instead use an older, already edited run with different adjacent stops.
   let history,
@@ -27036,13 +28573,15 @@ function gjPlanEditor(root, map, lookup, api) {
   function refreshOperating() {
     const compare = mode === 'compare';
     const strip = $('.gr-strip');
-    if (strip) strip.outerHTML = operating(compare ? computed : draft, compare);
+    if (compare && !exploring()) render();
+    else if (strip) strip.outerHTML = operating(compare ? computed : draft, compare);
     showFleetLimit();
     if (budget.warning()) note(budget.warning(), true);
   }
   const board = gjPlanBoard(root, lookup, {
     budget,
     refreshOperating,
+    recordTimes: (deps, meta) => times.record(deps, meta),
     commit(next, msg, focus) {
       if (focus) {
         dispatch = [focus.from, focus.to];
@@ -27091,13 +28630,51 @@ function gjPlanEditor(root, map, lookup, api) {
   }
   function runContext() {
     if (!before || (!after && !edits().length)) return null;
-    const pending = edits().length > 0 && !clean();
+    const pending = edits().length > 0 && !clean() && !atParent();
     return {
       pending,
-      label: pending ? describe({ draft }) : after ? entryName(shownId) : '',
+      label: pending ? describe({ draft }) : atParent() ? entryName(parentId) : after ? entryName(shownId) : '',
+    };
+  }
+  const services = gjServiceCache();
+  let useFirst = false;
+  function recorded(id) {
+    return id === 'base' ? before : id === shownId ? after :
+      id === refId ? against : services.get(id);
+  }
+  const basis = () => (!useFirst && recorded(parentId)) || before;
+  const basisLabel = () => basis() === before ? '최초안' : '직전안';
+  const previousAverages = () => editAverages(recorded(parentId));
+  function editAverages(run = basis()) {
+    if (run.riders) return slice(run).avg;
+    const patterns = run.patterns.filter(p => p.routeId === base().routeId);
+    const data = gjCongestionData({ ...run, patterns, riders: { board: [] } });
+    return new Map(data.window(from, to).links.map(h => [h.id, h.avg]));
+  }
+  function segments(rows) {
+    const p = base();
+    const span = mode === 'compare' && !exploring() ? comparedStretch : null;
+    const key = link || (mode !== 'compare' ? pairs(p, index) : null);
+    const bounds = span ? [span.start, span.end] : key?.split(':').at(-1).split('>');
+    const scope = { route: p.routeId, dir: p.dir, pattern: n, link: key, span, from, to };
+    return {
+      title: route(p.routeId) + ' ' + pickDir(p) + ' · ' + time(from) + '–' + time(to),
+      label: bounds ? bounds.map(name).join(' → ') : '선택 방향 전체',
+      changed: !!span,
+      direction: !bounds,
+      inEditor: !backToMap,
+      rows: rows.map(entry => {
+        const run = recorded(entry.id);
+        if (!run) return { entry, stats: null };
+        const stats = gjMeasureService(run, scope);
+        stats.fleet = entry.fleet.required;
+        if (!stats.trips) stats.full = null;
+        return { entry, stats };
+      }),
     };
   }
   const archive = gjHistoryDialog(root, {
+    segments,
     budget,
     refreshOperating,
     fleet: (entry, settings) => gjFleet(planPatterns(entry.draft), settings),
@@ -27120,7 +28697,7 @@ function gjPlanEditor(root, map, lookup, api) {
     async perform(cmd, id, left, progress, resume = false) {
       const item = history.restore(id);
       const right = await loadResult(item, progress);
-      if (cmd === 'audit') return;
+      if (cmd === 'audit' || cmd === 'segments') return;
       if (cmd === 'runs') {
         const report = (percent) =>
           progress('승강장별 운행 기록을 만드는 중 · ' + percent + '%', percent, false);
@@ -27130,7 +28707,7 @@ function gjPlanEditor(root, map, lookup, api) {
       const reference = await loadResult(history.restore(left), progress);
       if (!clean() || shownId !== id) keepDraft();
       if (resume || shownId !== id) {
-        restorePoint(item.point);
+        if (cmd !== 'focus') restorePoint(item.point);
         undo = [];
         redo = [];
       } else if (exploring() && impact?.target?.type === 'link') {
@@ -27221,6 +28798,8 @@ function gjPlanEditor(root, map, lookup, api) {
     undo = [];
     redo = [];
     slices = new WeakMap();
+    services.clear();
+    useFirst = false;
     resetImpact();
     $('.gp-compare').replaceChildren();
     routeIds = [...new Set(r.patterns.map((x) => x.routeId))].sort((a, b) =>
@@ -27240,11 +28819,14 @@ function gjPlanEditor(root, map, lookup, api) {
     renderer = gjPlanMap(p, lookup);
     if (!pathView)
       pathView = gjPlanPath($('.gp-path'), p, lookup, {
+        mapControl,
         select(i) {
           selectIndex(i, true);
         },
         change(paths, i) {
-          setEdit({ paths }, '정차 · 경유 변경을 반영했습니다.', i);
+          const trips = (draft[n]?.departures || base().departures).length;
+          setEdit({ paths }, paths.length ? '경로 변경 · ' + pathScope(base(), trips) + '에 적용' :
+            '이 방향의 최초 경로를 복원했습니다.', i);
           if (!bad) fit(true);
         },
         error: (message) => note(message, true),
@@ -27270,6 +28852,8 @@ function gjPlanEditor(root, map, lookup, api) {
     time,
     num,
     name,
+    timeline,
+    root,
     range: (a, b) => range(a, b, true),
     error: (message) => note(message, true),
     change: (departures, msg) => setEdit({ departures }, msg),
@@ -27318,7 +28902,7 @@ function gjPlanEditor(root, map, lookup, api) {
     }
     if (i < 0 && stop) i = p.stops.indexOf(stop);
     if (i < 0 && hot) {
-      const avg = slice(before).avg;
+      const avg = editAverages();
       let best = -1;
       for (let k = 0; k < p.stops.length - 1; k++) {
         const v = avg.get(pairs(p, k)) ?? -1;
@@ -27392,7 +28976,7 @@ function gjPlanEditor(root, map, lookup, api) {
       choose(src.routeId, src.dir);
     } else choose(id || routeIds[0], dir, key, stop);
     if (!edits().length) dispatch = null;
-    times.reset(dispatch && times.origin);
+    times.reset();
     initialSelection = point();
     viewPos = map.snapshot();
     analysis = 'summary';
@@ -27430,7 +29014,8 @@ function gjPlanEditor(root, map, lookup, api) {
     map.cancelGesture();
     active = false;
     preview = null;
-    root.classList.remove('gp-open', 'gp-editing', 'gp-stacked', 'gp-mapless');
+    times.place(false, false);
+    root.classList.remove('gp-open', 'gp-editing', 'gp-stacked', 'gp-mapless', 'gp-timing');
     panel.hidden = badge.hidden = true;
     map.focus(null);
     map.resize();
@@ -27459,11 +29044,25 @@ function gjPlanEditor(root, map, lookup, api) {
     render();
     if (zoom) fit(true);
   }
+  function inspectPath(which, key) {
+    side = which === 'old' ? against : after;
+    focusedLeg = key || null;
+    if (key) choose(base().routeId, base().dir, key, null, false);
+    mapShown = true;
+    render();
+    map.resize();
+    fit(true);
+    const row = key ? $('.gpc-leg[aria-pressed=true]') : $('.gpc-legs[data-path=' + which + ']');
+    if (compact.matches && row) row.scrollIntoView({ block: 'nearest' });
+  }
   function changeSelection(dir, key, stop) {
     choose(base().routeId, dir, key, stop, false);
+    if (key && at(side.patterns[n], key) < 0) side = side === after ? against : after;
+    focusedLeg = comparedStretch && key;
     $('.gp-compare').scrollTop = 0;
     render();
     fit(!!key);
+    if (compact.matches && comparedStretch) $('.gpc-bound')?.scrollIntoView({block:'nearest'});
   }
   const shortSource = () => draft.network?.buses.some((b) => b.kind === 'short' && b.source === n);
   function update(next, msg) {
@@ -27506,8 +29105,9 @@ function gjPlanEditor(root, map, lookup, api) {
     const run = displayed();
     renderer.set({
       pattern: run.patterns[n],
-      averages: slice(run).avg,
+      averages: mode === 'compare' ? slice(run).avg : editAverages(),
       focus: mode === 'compare' ? link : pairs(base(), index),
+      stretch: mode === 'compare' && !focusedLeg && comparedStretch ? (side === against ? comparedStretch.old : comparedStretch.next) : null,
       changes: mode === 'compare' ? [] : previewChanges || draft[n]?.paths,
       edit:
         mode === 'path'
@@ -27580,6 +29180,7 @@ function gjPlanEditor(root, map, lookup, api) {
   }
   function changeMode(tab) {
     if (mode !== tab) mapShown = tab === 'path';
+    if (mode === 'compare' && tab !== mode) useFirst = false;
     $('.gp-sheet').scrollTop = 0;
     if (tab === 'times' && exploring() && analysis === 'network') {
       const target = impact?.target;
@@ -27588,13 +29189,23 @@ function gjPlanEditor(root, map, lookup, api) {
     analysis = 'summary';
     mode = tab;
     side = mode === 'compare' ? after : before;
-    if (mode !== 'compare' && at(base(), link) < 0) link = pairs(base(), index);
+    if (mode !== 'compare' && at(base(), link) < 0 && at(after?.patterns[n], link) < 0)
+      link = pairs(base(), index);
     render();
-    fit();
+    fit(tab === 'path' || !!comparedStretch);
+    if (tab === 'times') $('.gp-times').scrollTop = 0;
+  }
+  function resultsTop() {
+    panel.scrollTop = 0;
+    $('.gp-compare').scrollTop = 0;
+    $('.gp-sheet').scrollTop = 0;
   }
   function render() {
     const sheet = $('.gp-sheet');
-    if (sheet.dataset.mode !== mode) {
+    const entering = sheet.dataset.mode !== mode;
+    comparedStretch = null;
+    if (entering || link !== focusedLeg) focusedLeg = null;
+    if (entering) {
       sheet.scrollTop = 0;
       sheet.dataset.mode = mode;
     }
@@ -27603,7 +29214,11 @@ function gjPlanEditor(root, map, lookup, api) {
     const compare = mode === 'compare',
       day = labelDay[before.day];
     const match = before.patterns.filter((x) => x.routeId === p.routeId);
-    const a = slice(before).avg;
+    const a = compare ? null : editAverages();
+    const observed = basis().patterns[n];
+    const selectedKey = link || pairs(p, index);
+    const related = parentId !== 'base';
+    const observedIndex = at(observed, selectedKey);
     const status = (avg) => (avg == null ? '운행 없음' : avg.toFixed(1) + '%');
     const patterns = compare ? computed : draft;
     const keys = compare ? deltaKeys() : Object.keys(patterns);
@@ -27611,8 +29226,22 @@ function gjPlanEditor(root, map, lookup, api) {
     const mark = (id) => changeList.some((k) => before.patterns[k].routeId === id);
     const routes = routeIds.filter(mark).concat(routeIds.filter((id) => !mark(id)));
     const stale = after && !clean();
+    const unchanged = clean() || atParent();
+    const displayLoad = (run, averages) => at(run.patterns[n], selectedKey) < 0
+      ? '경로 변경' : status(averages.get(selectedKey));
+    const basisInfo = related && !compare ? `<div class="ge-basis">
+       <div><span>직전안 · ${esc(entryName(parentId))}</span><b class="${unchanged ? '' : 'ge-pending'}">${unchanged ? '편집안과 동일' : '편집안 미계산'}</b></div>
+       <div><small>혼잡도 기준</small>
+         ${btn('first', '최초안 ' + displayLoad(before, slice(before).avg), 'aria-pressed="' + (basis() === before) + '"')}
+         ${btn('latest', recorded(parentId) ? '직전안 ' + displayLoad(recorded(parentId), basis() === before ? previousAverages() : a) : '직전안 불러오기', 'aria-pressed="' + (basis() !== before) + '"')}
+       </div></div>` : '';
     const wide = exploring();
-    const mapButton = btn('map', mapShown ? '지도 접기' : '지도 보기', 'aria-expanded="' + mapShown + '"');
+    const mapButton = mapControl();
+    const revisedIndex = at(q, link);
+    const focusNote = !compare && at(p, link) < 0 && revisedIndex >= 0
+      ? '<div class="gpp-focus-note"><b>수정 구간</b> ' +
+        esc(name(q.stops[revisedIndex]) + ' → ' + name(q.stops[revisedIndex + 1])) +
+        '<div>아래 목록은 최초 경로 기준입니다.</div></div>' : '';
     panel.classList.toggle('gi-open', wide);
     badge.classList.toggle('gi-badge', wide);
     preview = null;
@@ -27623,7 +29252,7 @@ function gjPlanEditor(root, map, lookup, api) {
         ${btn('history', icon('History', 14) + '이력·비교', 'title="운행안 이력 · 비교 기준 · CSV"')}
         ${compare ? `<small>${day} · ${before.capacity}명</small>` : btn('board', icon('Table2', 14) + '전체 배차표', 'title="기점·시간대별 편수와 차량 수"')}
       </div>
-      ${compare ? `<div class="gp-history-label"><span title="${esc(entryName(refId))}">기존안 · ${esc(entryName(refId))}</span>→<span title="${esc(entryName(shownId))}">수정안 · ${esc(entryName(shownId))}</span></div>` : ''}
+      ${compare ? `<div class="gp-history-label"><span title="${esc(entryName(refId))}">기존안 · ${esc(entryName(refId))}</span><span title="${esc(entryName(shownId))}">수정안 · ${esc(entryName(shownId))}</span></div>` : ''}
       <div class="gp-row gp-which" ${wide ? 'hidden' : ''}>
         <select data-gp="route" aria-label="편집 노선">${routes.map((id) => opt(id, (mark(id) ? '● ' : '') + route(id), p.routeId === id)).join('')}</select>
         <select data-gp="pattern" aria-label="운행 방향과 출발지">${match.map((x) => opt(x.n, (changeList.includes(String(x.n)) ? '● ' : '') + (route(x.routeId).includes('순환') ? '순환' : pickDir(x)) + ' · ' + x.label + (x.partial ? ' (별도 운행)' : ''), n === x.n)).join('')}</select>
@@ -27633,7 +29262,7 @@ function gjPlanEditor(root, map, lookup, api) {
       ${btn('times', icon('Clock3', 14) + '배차·시간표', 'aria-pressed="' + (mode === 'times') + '"')}
       ${btn('path', icon('Waypoints', 15) + '노선 경로', 'aria-pressed="' + (mode === 'path') + '"')}
       ${compare ? '' : btn('network', icon('Route', 15) + '노선망·2호선', 'title="노선망 설계 · 신규 노선 · 단축 운행 · 2호선 연계" class="' + (patterns.network ? 'has-design' : '') + '"')}
-      ${btn('compare', icon('ChartLine', 15) + '전후 비교', 'aria-pressed="' + compare + '" ' + (!after ? 'disabled title="수정안 계산 후 비교할 수 있습니다."' : ''))}
+      ${btn('compare', icon('ChartLine', 15) + (stale ? '마지막 결과' : '전후 비교'), 'aria-pressed="' + compare + '" ' + (!after ? 'disabled title="수정안 계산 후 비교할 수 있습니다."' : ''))}
       </div>
       ${
         compare
@@ -27648,12 +29277,12 @@ function gjPlanEditor(root, map, lookup, api) {
               )
               .join('')}</div>` + ranges()
           : `
-      <div class="gp-current"><span>최초안 · ${day} ${before.capacity}명 · ${time(from)}–${time(to)}</span>
-        <b>${status(a.get(pairs(p, index)))}</b>
+      ${basisInfo}<div class="gp-current"><span>${basisLabel()} · ${day} ${before.capacity}명 · ${time(from)}–${time(to)}</span>
+        <b>${observedIndex < 0 ? '경로 변경' : status(a.get(selectedKey))}</b>
         ${mode === 'times' ? btn('split', dispatch ? '배차 시간 연동' : '배차 시간 분리', 'aria-pressed="' + !!dispatch + '" title="' + (dispatch ? '배차 시간도 분석 시간으로 맞추기' : '지도와 결과의 분석 시간을 유지하고 다른 시간대에 배차 편집') + '"') : ''}
       </div>
       ${dispatch && mode === 'times' ? ranges('map') : ''}
-      <div class="gp-row gp-select"><select data-gp="index" aria-label="대상 구간">
+      ${focusNote}<div class="gp-row gp-select"><select data-gp="index" aria-label="대상 구간">
       ${p.stops
         .slice(1)
         .map((s, i) =>
@@ -27665,9 +29294,10 @@ function gjPlanEditor(root, map, lookup, api) {
         )
         .join('')}
       </select>${btn('locate', icon('LocateFixed', 15), 'aria-label="선택 구간 확대" title="선택 구간 확대"')}
-        ${mapButton}</div>`
+        ${mode === 'path' && !shortSource() ? '' : mapButton}</div>`
       }
-      ${compare && stale ? '<p class="gp-alert">마지막 계산 결과입니다. 이후 편집한 내용은 다시 계산해야 반영됩니다.</p>' : ''}`;
+      ${compare && stale ? '<p class="gp-alert">마지막 계산 결과입니다. ' +
+        (unchanged ? '현재 편집 중인 운행안과 다릅니다.' : '이후 편집한 내용은 다시 계산해야 반영됩니다.') + '</p>' : ''}`;
     const routeSupply = (plans) =>
       gjPlanSupply(
         match.map((x) =>
@@ -27694,11 +29324,13 @@ function gjPlanEditor(root, map, lookup, api) {
           if (!same(a.stops, b.stops))
             text.push('경유 변경 ' + arrow(a.stops.length, b.stops.length) + '곳');
         } else if (item.departures) {
-          const added = item.departures.filter((t) => !r.departures.includes(t));
-          const lost = r.departures.filter((t) => !item.departures.includes(t));
-          const times = (xs) => xs.map((t) => time(t)).join(', ');
-          if (added.length) text.push('추가 ' + times(added));
-          if (lost.length) text.push('삭제 ' + times(lost));
+          const { rows, removed } = times.changes(r.departures, item.departures);
+          const added = rows.filter(row => row.kind === 'add');
+          const moved = rows.filter(row => row.kind === 'move');
+          if (added.length) text.push('추가 ' + added.map(row => time(row.t)).join(', '));
+          if (moved.length) text.push('이동 ' + moved.map(row =>
+            time(r.departures[row.source]) + ' → ' + time(row.t)).join(', '));
+          if (removed.length) text.push('삭제 ' + removed.map(t => time(t)).join(', '));
         }
         for (const path of compare && refId !== 'base' ? [] : item.paths || [])
           text.push(
@@ -27729,7 +29361,7 @@ function gjPlanEditor(root, map, lookup, api) {
     $('.gp-bottom').innerHTML = `<div class="gp-msg" role="status" hidden></div>
       ${!compare && (changeList.length || patterns.network?.buses.length) ? `<div class="gp-exposure">${exposure.html(draft, { compact: true, title: '전체 변경 영향' })}</div>` : ''}
       ${compare ? '' : '<details class="gp-options"><summary>운행안 이름 · 차량과 운영비<b></b></summary>'}
-      ${compare ? '' : `<label class="gp-history-label"><span title="${esc(entryName(parentId))}">편집 원본 · ${esc(entryName(parentId))}</span><input data-gp="name" maxlength="40" aria-label="운행안 이름" placeholder="운행안 이름 (자동)" value="${esc(draftName)}"></label>`}
+      ${compare ? '' : `<label class="gp-history-label"><span title="${esc(entryName(parentId))}">편집 원본 · ${esc(entryName(parentId))}</span><input data-gp="name" maxlength="40" aria-label="운행안 이름" placeholder="${hasChanges ? esc(titleForDraft().name) : '운행안 이름 (자동)'}" value="${esc(draftName)}"></label>`}
       ${operating(patterns, compare)}
       ${compare ? '' : '</details>'}
       <details class="gp-summary" ${wide ? 'hidden' : ''}>
@@ -27744,7 +29376,7 @@ function gjPlanEditor(root, map, lookup, api) {
       ${
         compare
           ? '<div class="gp-row gp-commit">' +
-            btn('again', icon('Pencil', 14) + '다시 편집') +
+            btn('again', icon('Pencil', 14) + (stale ? '편집안으로' : '다시 편집')) +
             btn('before', '기존안 조회') +
             btn('after', '수정안 조회', 'class="gp-primary"') +
             '</div>'
@@ -27771,8 +29403,8 @@ function gjPlanEditor(root, map, lookup, api) {
             ) +
             btn(
               'run',
-              icon(clean() ? 'ChartLine' : 'Play', 15) +
-                (clean()
+              icon(unchanged ? 'ChartLine' : 'Play', 15) +
+                (unchanged
                   ? '비교 결과 보기'
                   : '수정안 계산' +
                     (hasChanges
@@ -27813,9 +29445,19 @@ function gjPlanEditor(root, map, lookup, api) {
     if (mode === 'times') {
       const [a, b] = editRange();
       times.render({
+        measured: observed,
+        observedIndex,
+        draftIndex: revisedIndex,
+        segmentLabel: selectedKey.split(':').at(-1).split('>').map(name).join(' → '),
+        basisLabel: basisLabel(),
         p,
         q,
         shortened: shortSource(),
+        source: draft[n]?.departures,
+        capacity: before.capacity,
+        threshold,
+        analysis: [from, to],
+        end: Math.ceil(Math.max(before.end, against.end, after?.end || 0) / 60) * 60,
         index,
         from: a,
         to: b,
@@ -27832,12 +29474,22 @@ function gjPlanEditor(root, map, lookup, api) {
         pattern: p,
         paths: draft[n]?.paths || [],
         index,
+        entering,
+        focus: station && station === p.stops.at(-1) ? p.stops.length - 1 : index,
+        interval: time(from) + '–' + time(to),
+        scope: pathScope(p, q.departures.length),
+        revised: focusNote ? [q.stops[revisedIndex], q.stops[revisedIndex + 1]] : null,
         day: before.day,
         adjust: !!before.stats.adjustment,
       });
     if (compare) {
       const top = $('.gp-compare').scrollTop;
-      gjPlanCompare($('.gp-compare'), {
+      comparedStretch = gjPlanCompare($('.gp-compare'), {
+        pattern: n,
+        fleet: [against, after].map(run => gjFleet(run.patterns, budget.get())),
+        mapSide: side === against ? 'old' : 'next',
+        mapKey: focusedLeg,
+        inspectPath,
         before: against,
         after,
         pack,
@@ -27852,11 +29504,17 @@ function gjPlanEditor(root, map, lookup, api) {
         range,
         select: changeSelection,
       });
-      $('.gp-compare').insertAdjacentHTML('afterbegin', gjNetworkResults(against, after));
+      const networkReport = gjNetworkResults(against, after);
+      if (networkReport) {
+        const summary = $('.ge-effect');
+        if (summary) summary.insertAdjacentHTML('afterend', networkReport);
+        else $('.gp-compare').insertAdjacentHTML('afterbegin', networkReport);
+      }
       $('.gp-compare').scrollTop = top;
+      if (entering) resultsTop();
     }
     badge.innerHTML = `<div class="gp-row"><strong>${esc(route(p.routeId))} · ${pickDir(p)}</strong>
-       ${btn('fit', '노선 전체')}${btn('locate', '구간 확대')}</div>
+       ${btn('fit', '노선 전체')}${btn('locate', '구간 확대')}${compare && comparedStretch ? btn('foldMap', '지도 접기') : ''}</div>
       <div class="gp-row">${
         compare
           ? '<div class="gp-mode">' +
@@ -27864,7 +29522,7 @@ function gjPlanEditor(root, map, lookup, api) {
             btn('seeAfter', '수정안', 'aria-pressed="' + (side === after) + '"') +
             btn('seeDelta', '변화량', 'title="전체 노선 변화량 지도"') +
             '</div>'
-          : '<b>최초 기준 혼잡도</b>'
+          : '<b>' + basisLabel() + ' 혼잡도</b>'
       }
         <span>${time(from)}–${time(to)}</span></div>
       <div class="gp-legend">여유<i class="gc-grad"></i>만차</div>
@@ -27895,15 +29553,33 @@ function gjPlanEditor(root, map, lookup, api) {
       }`;
     note();
     paint();
+    if (mode === 'path' && !shortSource()) pathView.position(false);
   }
   function autoName() {
-    const text = draft.network ? gjNetworkLabel(draft.network) : describe({ draft }).split(' · ')[0];
-    const title = text + (edits().length > 1 ? ' 외 ' + (edits().length - 1) + '개' : '');
+    const list = edits();
+    const origin = history.get(parentId)?.draft || {};
+    const routes = list.filter(k => k !== 'network');
+    const changed = routes.filter(k => !same(draft[k], origin[k]));
+    const key = changed.includes(String(n)) ? n : changed[0] ?? routes[0];
+    const p = before.patterns[key], edit = draft[key];
+    const [a, b] = editRange();
+    const fallback = { from: a, to: b, origin: times.origin || +key !== n,
+      offset: !times.origin && +key === n ? p?.offsets[index] : 0 };
+    const text = !p ? gjNetworkLabel(draft.network) : route(p.routeId) + ' ' + pickDir(p) + ' · ' +
+      gjScheduleTitle(p, edit, times.intent(edit.departures), times.changes, time, fallback);
+    const suffix = list.length > 1 ? ' 외 ' + (list.length - 1) + '개' : '';
+    const title = text.slice(0, 40 - suffix.length) + suffix;
     let i = 2,
       name = title;
     while (history.list().some((row) => row.name === name && (row.summary || !same(row.draft, draft))))
-      name = title + ' (' + i++ + ')';
+      name = title.slice(0, 37 - String(i).length) + ' (' + i++ + ')';
     return name;
+  }
+  function titleForDraft() {
+    if (draftName.trim()) return { name: draftName.trim() };
+    if (atParent()) return { name: entryName(parentId), automatic: true };
+    const saved = history.list().find(row => row.automatic && !row.summary && same(row.draft, draft));
+    return { name: saved?.name || autoName(), automatic: true };
   }
   function restorePoint(saved) {
     if (saved) ({ n, index, link, station, from, to } = saved);
@@ -27914,17 +29590,20 @@ function gjPlanEditor(root, map, lookup, api) {
   function keepDraft() {
     if (!edits().length || clean()) return;
     if (!history.list().some((row) => same(row.draft, draft)))
-      history.add({ name: draftName.trim() || autoName(), parentId, draft, point: point() });
+      history.add({ ...titleForDraft(), parentId, draft, point: point() });
   }
   function restoreEdit(item) {
     keepDraft();
-    parentId = item.summary ? item.id : item.parentId;
-    draftName = item.summary ? '' : item.name;
+    parentId = item.summary ? item.id : (item.parentId || 'base');
+    useFirst = false;
+    draftName = item.summary || item.automatic ? '' : item.name;
     draft = item.draft;
     undo = [];
     redo = [];
     restorePoint(item.point);
-    if (at(base(), link) < 0) link = pairs(base(), index);
+    if (at(base(), link) < 0 &&
+        at(gjPlanPattern(pack, base(), draft[n] || {}, before.day), link) < 0)
+      link = pairs(base(), index);
     changeMode('times');
     note('「' + item.name + '」에서 편집을 시작합니다. 기존 기록은 유지됩니다.');
   }
@@ -27939,8 +29618,8 @@ function gjPlanEditor(root, map, lookup, api) {
   }
   function save() {
     try {
-      const row = history.add({ name: draftName.trim() || autoName(), draft, point: point(), parentId });
-      draftName = row.name;
+      const row = history.add({ ...titleForDraft(), draft, point: point(), parentId });
+      draftName = row.automatic ? '' : row.name;
       $('[data-gp=name]').value = draftName;
       note(
         history.warning() || (row.summary
@@ -27955,12 +29634,15 @@ function gjPlanEditor(root, map, lookup, api) {
   function cancel() {
     abortJob?.();
     $('.gp-busy').hidden = true;
+    timeline.inert = false;
     for (const child of panel.children) child.inert = false;
     panel.removeAttribute('aria-busy');
   }
-  function target() {
-    return link
-      ? { type: 'link', id: link, dir: base().dir }
+  function target(run = side) {
+    const section = run === against ? comparedStretch?.old : comparedStretch?.next;
+    const key = section && !section.legs.some(leg => leg.id === link) ? section.legs[0].id : link;
+    return key
+      ? { type: 'link', id: key, dir: base().dir }
       : { type: 'line', id: base().routeId, dir: base().dir };
   }
   function calculate(plan, progress) {
@@ -28019,6 +29701,7 @@ function gjPlanEditor(root, map, lookup, api) {
     const summary = gjHistorySummary(run);
     if (!Object.keys(summary).every((key) => item.summary[key] === summary[key]))
       throw Error('저장 당시와 계산 결과가 다릅니다. 복제 편집으로 다시 계산하세요.');
+    services.remember(item.id, run, history.settings().selected);
     if (!item.impact) history.recordAudit(item.id, gjEvalImpact(before, run, pack));
     return run;
   }
@@ -28027,6 +29710,9 @@ function gjPlanEditor(root, map, lookup, api) {
     against = old;
     refId = reference;
     parentId = shownId = item.id;
+    useFirst = false;
+    services.remember(item.id, result, history.settings().selected);
+    services.remember(reference, old, history.settings().selected);
     draft = computed = item.draft;
     draftName = '';
     history.settings({
@@ -28038,22 +29724,28 @@ function gjPlanEditor(root, map, lookup, api) {
     mode = 'compare';
     mapShown = false;
     side = after;
+    focusedLeg = null;
     $('.gp-compare').scrollTop = 0;
-    api.show(after, target(), [from, to]);
-    viewPos = map.snapshot();
     render();
-    fit();
+    api.show(after, target(after), [from, to]);
+    viewPos = map.snapshot();
+    fit(!!comparedStretch);
+    resultsTop();
     if (history.warning()) note(history.warning(), true);
   }
-  async function run() {
-    if (worker || !edits().length) return;
-    if (clean()) return changeMode('compare');
+  async function run(loadBasis = false) {
+    if (worker || (!loadBasis && !edits().length)) return;
+    if (!loadBasis && clean()) return changeMode('compare');
+    if (!loadBasis && atParent()) return archive.show(history, false, {
+      key: history.key, id: parentId, action: 'detail', focus: true,
+    });
     note();
     const ui = $('.gp-busy');
     for (const child of panel.children) child.inert = child !== ui;
     ui.hidden = false;
+    timeline.inert = true;
     panel.setAttribute('aria-busy', 'true');
-    ui.innerHTML = `<section role="status"><h2>수정안 계산 중</h2>
+    ui.innerHTML = `<section role="status"><h2>${loadBasis ? '직전안 불러오는 중' : '수정안 계산 중'}</h2>
       <p>기존과 같은 ${num(before.totals.generated)}건의 출발지·목적지·출발 시각을 사용합니다.</p>
       <progress max="100" value="1"></progress><div class="gp-row"><span>변경한 운행안 확인 중</span>${btn('cancel', '계산 중지')}</div></section>`;
     const progress = (msg, pct) => {
@@ -28061,12 +29753,17 @@ function gjPlanEditor(root, map, lookup, api) {
       ui.querySelector('progress').value = pct;
     };
     try {
+      if (loadBasis) {
+        await loadResult(history.restore(parentId), progress);
+        useFirst = false;
+        return render();
+      }
       const policy = history.settings().reference;
       const left = policy === 'previous' ? parentId : policy;
       const old = await loadResult(history.restore(left), progress);
       const result = await calculate(draft, progress);
       const item = history.add({
-        name: draftName.trim() || autoName(),
+        ...titleForDraft(),
         result,
         draft,
         point: point(),
@@ -28081,11 +29778,11 @@ function gjPlanEditor(root, map, lookup, api) {
       cancel();
     }
   }
-  function goPattern(k, origin = false) {
+  function goPattern(k, origin = times.origin) {
     const p = before.patterns[k];
     n = k;
     station = null;
-    const avg = slice(before).avg;
+    const avg = mode === 'compare' ? slice(side).avg : editAverages();
     index = 0;
     for (let i = 1; i < p.stops.length - 1; i++)
       if ((avg.get(pairs(p, i)) ?? -1) > (avg.get(pairs(p, index)) ?? -1)) index = i;
@@ -28112,6 +29809,7 @@ function gjPlanEditor(root, map, lookup, api) {
       sheetLayout();
       map.resize();
       if (mapShown) fit(true);
+      if (mode === 'path') pathView.position();
       return;
     }
     if (k === 'analysis' && after) {
@@ -28153,6 +29851,11 @@ function gjPlanEditor(root, map, lookup, api) {
       return quick === 'am' ? range(25200, 32400, editing) : range(61200, 72000, editing);
     if (quick === 'day') return range(18000, Math.max(before.end, against.end, after?.end || 0), editing);
     if (['times', 'path', 'compare', 'again'].includes(k)) return changeMode(k === 'again' ? 'times' : k);
+    if (k === 'first' || k === 'latest') {
+      if (k === 'latest' && !recorded(parentId)) return run(true);
+      useFirst = k === 'first';
+      return render();
+    }
     if (k === 'run') return run();
     if (k === 'history') return archive.show(history);
     if (k === 'save') return save();
@@ -28178,8 +29881,10 @@ function gjPlanEditor(root, map, lookup, api) {
     }
     if (k === 'before' || k === 'after') {
       const selected = exploring() && analysis === 'network' && impact?.target;
+      const run = k === 'before' ? against : after;
+      const item = selected || target(run);
       hide();
-      api.show(k === 'before' ? against : after, selected || target(), [from, to]);
+      api.show(run, item, [from, to]);
     }
   });
   panel.addEventListener('input', (e) => {
@@ -28208,6 +29913,7 @@ function gjPlanEditor(root, map, lookup, api) {
       if (action.dataset.gi === 'side') return impact.setSide(action.dataset.side);
     }
     const k = e.target.closest('[data-gp]')?.dataset.gp;
+    if (k === 'foldMap') return $('[data-gp="map"]').click();
     if (k === 'pins') {
       showPins = !showPins;
       render();
@@ -28222,8 +29928,10 @@ function gjPlanEditor(root, map, lookup, api) {
       return fit(true);
     }
     if (k === 'seeAfter' || k === 'seeBefore') {
+      focusedLeg = null;
       side = k === 'seeAfter' ? after : against;
       render();
+      if (comparedStretch) fit(true);
     }
   });
   document.addEventListener(
@@ -28241,7 +29949,8 @@ function gjPlanEditor(root, map, lookup, api) {
         return;
       if (e.key === 'Escape') {
         e.stopImmediatePropagation();
-        if (map.cancelGesture() || (mode === 'path' && pathView.cancelPreview())) return;
+        if (!worker && (map.cancelGesture() || (mode === 'path' && pathView.cancelPreview()) ||
+            (mode === 'times' && times.cancel()))) return;
         if (worker) abortJob?.();
         else if (exploring()) switchAnalysis('summary');
         else hide();
@@ -28282,7 +29991,7 @@ function gjPlanEditor(root, map, lookup, api) {
     view: () =>
       exploring() && impact
         ? impact.view
-        : mode === 'path'
+        : mode === 'path' || (mode === 'compare' && comparedStretch && compact.matches)
           ? { ...renderer.view, fitTop: () => badge.offsetHeight + 22 }
           : renderer.view,
     get active() {
