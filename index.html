@@ -1331,20 +1331,41 @@ tr:hover td {
   color: #60788e;
   letter-spacing: 0;
 }
-.gs-welcome {
-  padding: 21px;
-  background: linear-gradient(120deg, #e8f6f1, #f2f7fa);
-  border-radius: 13px;
+#gjRoot.gs-busy {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
 }
-.gs-welcome small {
-  color: #00705e;
-  font-weight: 700;
-  font-size: 12px;
+.gs-busy .gj-map,
+.gs-busy .gs-panel {
+  grid-area: 2 / 1;
 }
-.gs-welcome p {
-  margin: 0;
-  color: #385562;
-  line-height: 1.65;
+.gs-busy .gs-panel {
+  place-self: center;
+  z-index: 4;
+  width: min(390px, calc(100% - 28px));
+  max-height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 36px #15334230;
+}
+.gs-busy .gs-scroll {
+  flex: auto;
+  padding: 20px;
+}
+.gs-busy .gs-head {
+  padding: 0;
+  flex-wrap: wrap;
+}
+.gs-busy .gs-progress b {
+  color: var(--dark);
+}
+.gs-busy .gs-note {
+  margin: 8px 0 16px;
+}
+#gjRoot.gs-busy [data-gs=cancel] {
+  width: 100%;
+  min-height: 40px;
+  font-size: 13px;
 }
 .gs-seg {
   display: flex;
@@ -1463,7 +1484,6 @@ tr:hover td {
   letter-spacing: -0.5px;
   font-variant-numeric: tabular-nums;
 }
-#gjRoot .gs-main,
 #gjRoot .gs-secondary {
   display: flex;
   width: 100%;
@@ -1471,29 +1491,8 @@ tr:hover td {
   margin-top: 12px;
   min-height: 42px;
   font-weight: 700;
-}
-#gjRoot .gs-main {
-  background: #007762;
-  border: 0;
-  color: white;
-}
-#gjRoot .gs-secondary {
   font-size: 13px;
   color: #12624f;
-}
-#gjRoot .gs-main:hover {
-  background: #005c4a;
-  color: white;
-}
-.gs-steps p {
-  border-left: 2px solid #a1cfc4;
-  padding: 0 12px;
-  color: #51657a;
-}
-.gs-steps b {
-  display: block;
-  color: #263d51;
-  margin-bottom: 4px;
 }
 .gs-progress {
   padding: 18px 0 6px;
@@ -10261,7 +10260,7 @@ tr:hover td {
   }
 }
 
-/* The three destinations and the run controls never change order. */
+/* Map and card lookup are always available. The result tab opens an existing run. */
 .gj-pages,
 .gj-run,
 .gj-run label {
@@ -10370,7 +10369,7 @@ tr:hover td {
   color: white;
   font-size: 13px;
   font-weight: 700;
-  width: 106px;
+  width: 136px;
   gap: 5px;
   padding: 0 7px;
 }
@@ -10540,7 +10539,7 @@ tr:hover td {
     padding-inline: 5px;
   }
   #gjRoot .gj-run button {
-    width: 85px;
+    width: 110px;
     font-size: 12px;
   }
   #gjRoot .gj-run button .i {
@@ -10622,7 +10621,7 @@ tr:hover td {
   }
   #gjRoot .gj-run button {
     min-height: 30px;
-    width: 82px;
+    width: 106px;
   }
   .gs-run-note {
     padding: 5px 10px;
@@ -10652,6 +10651,9 @@ tr:hover td {
   }
   .gj-run {
     gap: 4px;
+  }
+  .gj-run label:last-of-type span {
+    display: none;
   }
 }
 @media (max-width: 345px) {
@@ -27088,7 +27090,7 @@ function gjPlanEditor(root, map, lookup, api) {
       .join(' · ');
   }
   function runContext() {
-    if (!before || (!active && !after && !edits().length)) return null;
+    if (!before || (!after && !edits().length)) return null;
     const pending = edits().length > 0 && !clean();
     return {
       pending,
@@ -29632,6 +29634,9 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
   const dayInput = runBar.querySelector('[data-gsc="day"]');
   const capacityInput = runBar.querySelector('[data-gsc="capacity"]');
   const runButton = runBar.querySelector('[data-gs="start"]');
+  const runLabel = runButton.querySelector('span');
+  const runTitle = runLabel.textContent;
+  const resultTab = nav.querySelector('[data-page="sim"]');
   const hashes = { map: '#gwangju', status: '#gwangju-status', sim: '#gwangju-sim' };
   const panel = document.createElement('section'),
     dock = document.createElement('div'),
@@ -29774,7 +29779,7 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
         ? [
             problem,
             '현재 결과는 ' + days[result.day] + ' · ' + result.capacity + '명 기준입니다.',
-            different ? '변경한 조건은 기본안 실행 시 적용됩니다.' : '',
+            different ? '변경한 조건은 ‘시뮬레이션 실행’을 누르면 적용됩니다.' : '',
           ]
             .filter(Boolean)
             .join(' ')
@@ -29790,7 +29795,7 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
     note.textContent = message;
   }
   const recent = gjSavedPlans(root, data, resumePlan);
-  let ready = null, preview = null, runningAction = null;
+  let ready = null, runningAction = null, returnPage = 'map';
   function browsing() {
     return page === 'map' ? lookupTarget() : page === 'status' ? overview.context() : null;
   }
@@ -29816,9 +29821,7 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
     }
     if (!result) {
       requested = target.day;
-      navigate('sim');
-      preview = { focus: target };
-      return render();
+      return start({ focus: target });
     }
     if (result.day !== target.day || result.capacity !== capacity) {
       return requestBaseline({ focus: target });
@@ -29855,6 +29858,9 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
       $('.gc-scroll').prepend(offer);
     }
   }
+  function updateRunLabel() {
+    runLabel.textContent = worker ? '계산 중 ' + progress + '%' : runTitle;
+  }
   function updateHeader() {
     const hash = hashes[page];
     if (location.hash !== hash) history.replaceState(null, '', hash);
@@ -29862,12 +29868,16 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
       if (tab.dataset.page === page) tab.setAttribute('aria-current', 'page');
       else tab.removeAttribute('aria-current');
     }
+    resultTab.hidden = !worker && !result;
+    resultTab.textContent = worker ? '계산 현황' : '모의 결과';
+    resultTab.title = worker ? '계산 진행률과 중지' : '마지막 결과와 운행안 편집 열기';
+    root.classList.toggle('gs-busy', page === 'sim' && !!worker);
     dayInput.value = requested;
     capacityInput.value = String(capacity);
     dayInput.disabled = capacityInput.disabled = runButton.disabled = !!worker || nav.querySelector('button').disabled;
     dayInput.classList.toggle('gj-pending', hasOutput() && requested !== result.day);
     capacityInput.classList.toggle('gj-pending', hasOutput() && capacity !== result.capacity);
-    runButton.querySelector('span').textContent = worker ? progress + '%' : '기본안 실행';
+    updateRunLabel();
     runButton.setAttribute('aria-busy', String(!!worker));
     runButton.title = worker
       ? '기본안 계산 중'
@@ -29912,16 +29922,15 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
   }
   function navigate(next) {
     if (!Object.hasOwn(hashes, next)) return;
+    // A bookmarked result cannot be restored after reload. Never launch a run on page load.
+    if (next === 'sim' && !worker && !result) next = 'map';
     if (nav.querySelector('button').disabled || next === page) {
       if (next === page && next === 'sim' && !nav.querySelector('button').disabled) overview.closeEditor();
       updateHeader();
       return;
     }
     const previous = page;
-    if (!result && !worker) {
-      const target = next === 'sim' && browsing();
-      preview = target ? { offer: target } : null;
-    }
+    if (next === 'sim' && worker) returnPage = previous;
     stop();
     if (previous === 'map') lastPos = map.snapshot();
     else overview.closeEditor();
@@ -29945,7 +29954,7 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
   function requestBaseline(action = null) {
     if (!action) {
       const target = browsing();
-      action = target ? { offer: target } : preview;
+      action = target ? { offer: target } : null;
     }
     const nextDay = action?.focus?.day || requested;
     const context = overview.runContext();
@@ -29976,16 +29985,16 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
     if (worker || runButton.disabled) return;
     ready = null;
     runningAction = action;
-    preview = null;
     stop();
     overview.prepareRun();
     problem = '';
     step = '광주 시내버스 시간표 불러오기';
     progress = 1;
-    const url = URL.createObjectURL(
-      new Blob([document.getElementById('gj-worker').textContent], { type: 'text/javascript' }),
-    );
+    let url;
     try {
+      url = URL.createObjectURL(
+        new Blob([document.getElementById('gj-worker').textContent], { type: 'text/javascript' }),
+      );
       const job = (worker = new Worker(url));
       job.onerror = (e) => {
         if (worker === job) fail(e.message || '계산을 시작하지 못했습니다.');
@@ -29996,7 +30005,7 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
         if (!d.result) {
           step = d.message;
           progress = d.percent;
-          runButton.querySelector('span').textContent = progress + '%';
+          updateRunLabel();
           const b = $('.gs-progress');
           if (b) {
             b.querySelector('span').textContent = step;
@@ -30031,9 +30040,9 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
         options: { day: requested, capacity },
       });
     } catch (e) {
-      fail(e.message);
+      return fail(e.message || '시뮬레이션을 시작하지 못했습니다.');
     } finally {
-      URL.revokeObjectURL(url);
+      if (url) URL.revokeObjectURL(url);
     }
     if (page === 'sim') {
       render();
@@ -30044,62 +30053,42 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
     worker?.terminate();
     worker = null;
   }
-  function fail(message) {
+  function fail(message, cancelled = false) {
     terminate();
     runningAction = null;
     problem = message;
-    updateHeader();
+    if (!result) {
+      if (page === 'sim') navigate(returnPage);
+      else updateHeader();
+      if (!cancelled) {
+        const dialog = $('.gj-dialog');
+        dialog.innerHTML = `<form class="gj-baseline" method="dialog">
+          <h2>시뮬레이션을 완료하지 못했습니다</h2><p role="alert" class="gs-warn">${esc(message)}</p>
+          <div><button type="submit" autofocus>닫기</button></div></form>`;
+        if (!dialog.open) dialog.showModal();
+      }
+      return;
+    }
     if (page === 'sim') {
       render();
       fit();
-    }
+    } else updateHeader();
   }
-  function setup() {
-    const total = Math.round(
-      zones.reduce((s, d) => s + d.hours[requested].reduce((a, b) => a + b[0], 0), 0),
-    );
-    return (
-      '<div class="gs-head"><b>하루 시뮬레이션</b><small>' +
-      days[requested] +
-      ' · 정원 ' +
-      capacity +
-      '명</small></div>' +
-      '<div class="gs-scroll"><div class="gs-welcome"><small>광주 5개 구 · 96개 행정동</small><h2>' +
-      (worker ? '기본안을 계산하고 있습니다' : '실제 시간표로 운행해 보기') +
-      '</h2><p>' +
-      (worker
-        ? '계산 중에도 지도 조회와 운행 현황을 이용할 수 있습니다.'
-        : '상단에서 모의 요일과 버스 정원을 고르고 <b>기본안 실행</b>을 누르세요.' +
-          (preview?.focus ? '' : ' 계산이 끝나면 오전 8시의 혼잡 현황이 열립니다.')) +
-      '</p></div>' +
-      (runningAction?.saved ? note('계산 후 ‘' + esc(runningAction.saved.name) + '’ 운행안을 엽니다.') :
-        (runningAction || preview)?.focus ? note('계산 후 ' + focusLabel((runningAction || preview).focus) + ' 화면을 엽니다.') : '') +
-      (problem ? '<p role="alert" class="gs-warn">' + esc(problem) + '</p>' : '') +
-      (worker
-        ? '<div class="gs-progress" role="status"><div><span>' +
-          esc(step) +
-          '</span><b>' +
-          progress +
-          '%</b></div><progress max="100" value="' +
-          progress +
-          '"></progress></div>' +
-          btn('cancel', '계산 중지', false, 'gs-main')
-        : '<h3>운행 조건</h3><div class="gs-summary">' +
-          stat('생성할 통행', n(total) + '건') +
-          stat('운행시간표', requested === 'sunday' ? '공휴일' : days[requested]) +
-          '</div>') +
-      '<h3>자료 기준</h3><div class="gs-steps"><p><b>수요 생성　2026년 9월 7~13일</b>인구와 첫 승차 기록을 바탕으로 통행을 만듭니다. 환승은 새 통행으로 세지 않습니다.</p>' +
-      '<p><b>목적지와 경로 선택</b>15분 단위 목적지 분포와 승강장별 환승 기록을 반영합니다. 자료가 부족한 곳은 일별 통행 비율과 승하차 기록, 거리로 추정합니다. 만차로 탑승하지 못한 승객만 같은 승강장에서 다른 노선을 찾습니다.</p>' +
-      '<p><b>운행시간표　2026년 12월 14일 시행</b>정류장 간 운행시간은 2025년 상반기 평균을 쓰고, 같은 방향으로 도로를 공유하는 노선의 속도로 보완합니다. ' +
-      (requested === 'weekday'
-        ? '평일 오전 BIS 관측값도 일부 반영합니다.'
-        : '주말에는 평일 BIS 관측값을 적용하지 않습니다.') +
-      '</p><p><b>검증 자료　2026년 9월 14~20일</b>수요 생성에 쓰지 않은 다음 주 교통카드 기록과 비교합니다. 평일은 5일 평균, 토·일은 각각 하루입니다.</p></div>' +
-      note(
-        '교통카드 기록은 10월 31일 노선 개편 전 자료입니다. 12월 노선의 실제 운행 실적과는 차이가 날 수 있습니다.',
-      ) +
-      '</div>'
-    );
+  function progressPanel() {
+    const target = runningAction?.saved
+      ? '계산 후 ‘' + esc(runningAction.saved.name) + '’ 운행안을 엽니다.'
+      : runningAction?.focus
+        ? '계산 후 ' + focusLabel(runningAction.focus) + ' 화면을 엽니다.'
+        : '계산 중에도 지도 조회와 운행 현황을 볼 수 있습니다.';
+    return `<div class="gs-scroll">
+      <div class="gs-head"><b>시뮬레이션 진행 중</b><small>${days[requested]} · 정원 ${capacity}명</small></div>
+      <div class="gs-progress" role="status">
+        <div><span>${esc(step)}</span><b>${progress}%</b></div>
+        <progress aria-label="시뮬레이션 진행률" max="100" value="${progress}"></progress>
+      </div>
+      ${note(target)}
+      <button type="button" data-gs="cancel">계산 중지</button>
+    </div>`;
   }
   function calculate() {
     rows = zones.map((d, i) => {
@@ -31282,7 +31271,7 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
     const output = hasOutput();
     chip.hidden = dock.hidden = !output;
     if (!output) {
-      panel.innerHTML = setup();
+      panel.innerHTML = progressPanel();
       panel.querySelector('.gs-scroll').scrollTop = prev;
       map.request();
       return;
@@ -31358,7 +31347,7 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
         requested = result.day;
         capacity = result.capacity;
       }
-      return fail('계산을 중지했습니다.');
+      return fail('계산을 중지했습니다.', true);
     }
     if (k === 'play') return play();
     if (k === 'speed') {
@@ -31439,11 +31428,9 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
   runBar.addEventListener('change', () => {
     if (worker) return;
     requested = dayInput.value;
-    if (preview?.focus) preview.focus.day = requested;
     capacity = Number(capacityInput.value);
     problem = '';
-    if (page === 'sim' && !result) render(true);
-    else updateHeader();
+    updateHeader();
   });
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-gs]');
@@ -31757,12 +31744,12 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
       <nav class="gj-pages" aria-label="화면 선택">
         <button type="button" data-page="map" aria-current="page">지도 조회</button>
         <button type="button" data-page="status" title="교통카드 실적 조회">운행 현황 <span class="gj-card-source">교통카드</span></button>
-        <button type="button" data-page="sim" title="하루 시뮬레이션 결과와 운행안 편집">하루 시뮬레이션</button>
+        <button type="button" data-page="sim" hidden>모의 결과</button>
       </nav>
-      <div class="gj-run" role="group" aria-label="하루 시뮬레이션 조건">
+      <div class="gj-run" role="group" aria-label="시뮬레이션 조건과 실행">
         <label><span>모의 요일</span><select data-gsc="day" aria-label="시뮬레이션 운행 요일">${Object.entries(days).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label>
         <label><span>정원</span><select data-gsc="capacity" aria-label="시뮬레이션 버스 정원">${[40,50,60,70].map(n=>`<option value="${n}" ${n===50?'selected':''}>${n}명</option>`).join('')}</select></label>
-        <button type="button" data-gs="start" aria-label="기본안 실행">${icon('Play',15)}<span>기본안 실행</span></button>
+        <button type="button" data-gs="start">${icon('Play',15)}<span>시뮬레이션 실행</span></button>
       </div>
       <div class="grow"></div>
       <span class="gj-scope">광주 5개 구<span></span>96개 행정동<span></span>127개 노선</span>
@@ -31852,7 +31839,8 @@ function gjCreateLab(root, map, data, lookup, currentDay, lookupTarget) {
     const dlg = $('.gj-dialog');
     dlg.innerHTML = `<div class="gj-title"><h2>광주 실지도 자료 기준</h2>${smallbtn('close', 'X', '닫기')}</div>
     <div class="gj-help">
-    <h3>화면 이동과 계산</h3>지도 조회에서 노선과 정류장을 찾고 운행 현황에서 교통카드 실적을 확인합니다. 상단의 기본안 실행은 선택한 요일과 정원으로 원본 시간표를 계산합니다. 노선이나 배차를 변경한 뒤에는 운행안 편집 하단의 수정안 계산을 누르세요. 다른 화면에 다녀온 뒤에는 하루 시뮬레이션을 눌러 마지막 결과로 돌아갈 수 있습니다.
+    <h3>화면 이동과 계산</h3>지도 조회에서 노선과 정류장을 찾고 운행 현황에서 교통카드 실적을 확인합니다. 상단에서 모의 요일과 정원을 선택하고 ‘시뮬레이션 실행’을 누르면 원본 시간표로 계산을 시작합니다. ‘모의 결과’에서 다시 계산하지 않고 마지막 결과를 볼 수 있습니다. 노선이나 배차를 바꿨다면 운행안 편집 하단의 ‘수정안 계산’을 누르세요.
+    <h3>시뮬레이션 자료</h3>2026년 9월 7~13일의 첫 승차 기록과 인구를 바탕으로 통행을 생성합니다. 목적지와 경로는 15분 단위 이동 분포와 승강장별 환승 기록으로 추정합니다. 정류장 간 운행시간은 2025년 상반기 평균을 썼고, 평일에는 오전 BIS 관측값을 일부 반영했습니다. 검증에는 9월 14~20일의 별도 교통카드 기록을 사용합니다.
     <h3>지도 사용</h3>행정동을 누르면 인구와 시간대별 거래를 봅니다. 노선을 선택하고 승차·하차·환승을 누르면 운행 경로와 주변 행정동 통계가 함께 보입니다. ‘하루 전체’는 자료가 있는 05~24시입니다.
     <h3>인구와 통행 지표</h3>2026년 상반기 인구는 외국인 포함, 연령은 내국인 기준입니다. 9월 7~13일 시내버스 거래를 11월 9일 정류소 위치로 행정동에 연결했습니다. 평일은 5일 평균이며 토·일은 각각 하루입니다. 정류장 소재지에서 발생한 승차·하차·환승 건수로, 고유 이용자 수와 구분합니다. 10월 31일 노선 개편 전 자료로 현재 노선에 직접 배분하지 않습니다. 시간 구간의 끝 시각은 제외합니다.
     <h3>실제 운행 자료</h3>광주 BIS 및 광주버스 노선검색 · ${data.meta.bisDate}. 정류소 원장에는 광주 밖의 정류소와 미경유 항목도 포함됩니다. 노선별 출발 시간표는 ${data.meta.timetableDate} 시행분입니다. 기점 시간은 중간 정류장 도착 예측에 쓸 수 없습니다. 실시간 운행 위치는 제공하지 않습니다.
